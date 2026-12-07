@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portside SEQTA to Toddle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly, calm staff helper that feels at home next to Toddle
+   IDEA: a Toddle-style workspace card: dark top bar, white rounded cards on light grey
+   PICTURE: pastel step tiles like Toddle's Modules list, one step per card
+   COLOUR and TYPE: light grey #f4f4f6, white cards, coral #e5484d actions, pastel tiles; Figtree
+   LAYOUT: one centred 900px column; tabs-style stepper; Back/Continue at the foot of each card */
+:root,:root[data-theme=dark],:root[data-theme=light]{color-scheme:light;--bg:#f4f4f6;--card:#ffffff;--ink:#1c1c21;--mute:#6b6b76;--rule:#e6e6eb;--teal:#e5484d;--tealbg:#fff1f0;--accent:#e5484d;--warn:#b54708;--green:#1f9d63;--greenbg:#e8f6ee;--purple:#6a5ae0;--purplebg:#f0eefd;--soft:#fafafb}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2{font-family:Figtree,system-ui,sans-serif;font-weight:700;line-height:1.15;text-wrap:balance;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(26px,4vw,32px)}h2{font-size:22px}
+.band{padding:clamp(24px,4vw,40px) max(5vw,16px);max-width:1240px;margin:0 auto}
+.muted{color:var(--mute)}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;border-radius:8px;cursor:pointer}
+:focus-visible{outline:3px solid #f4a3a5;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header.band{border-bottom:1px solid var(--rule)}
+.lede{max-width:62ch;margin:12px 0 0;font-size:18px}
+header.band{padding-bottom:20px}
+.stepper{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0;padding:0;list-style:none}
+.stepper li{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;background:var(--card);color:var(--mute);font-size:15px;font-weight:500}
+.stepper li span{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:2px solid var(--rule);font-size:13px;font-weight:700}
+.stepper li.on{background:var(--teal);color:#fff}.stepper li.on span{border-color:#fff}
+.stepper li.done{color:var(--teal)}.stepper li.done span{border-color:var(--teal);background:var(--tealbg)}
+@media(max-width:600px){.stepper li:not(.on){font-size:0;gap:0;padding:6px}}
+.step{min-height:60vh}
+h2[tabindex]:focus{outline:none}
+.need{display:flex;flex-wrap:wrap;gap:8px 24px;margin:14px 0 0;padding:0;list-style:none;font-size:16px}
+.need li::before{content:"✓ ";color:var(--teal);font-weight:700}
+.stepnav{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;max-width:760px;margin-top:28px;padding-top:18px;border-top:1px solid var(--rule)}
+.stepnav .btn{min-height:52px;font-size:17px}
+.step[hidden]{display:none}
+.num{display:inline-grid;place-items:center;width:36px;height:36px;margin-right:10px;border-radius:50%;background:var(--teal);color:#fff;font:700 18px/1 Figtree,sans-serif;vertical-align:middle}
+.intro{margin:10px 0 0;max-width:65ch;font-size:17px}
+.help{margin-top:14px;font-size:16px}
+.help summary{cursor:pointer;color:var(--teal);font-weight:600;min-height:44px;display:flex;align-items:center}
+.help ol,.help ul{margin:4px 0 0;padding-left:22px}.help li{margin:4px 0}
+.btn{border:1px solid var(--teal);background:var(--teal);color:#fff;padding:0 20px;font-weight:600}
+.btn.big{min-height:56px;font-size:18px;padding:0 28px}
+.btn.ghost{background:transparent;color:var(--teal)}
+.btn[disabled]{opacity:.4;cursor:default}
+</style>
+<div class="topbar"><div class="tb-in">
+  <img class="crest" src="data:image/png;base64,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" alt="Portside Christian College crest" width="37" height="32">
+  <span class="tb-name"><b>Portside Christian College</b><span>SEQTA to Toddle helper</span></span>
+</div></div>
+<header class="band">
+  <h1>Move a SEQTA unit into Toddle</h1>
+  <p class="lede" id="lede">Copies your SEQTA lessons into Toddle's Unit Flow without changing your wording. One unit at a time, about 10 minutes.</p>
+  <ol class="stepper" id="stepper" aria-label="Progress">
+    <li data-s="1"><button type="button" class="sbtn" data-s="1"><span>1</span>Add PDF</button></li><li data-s="2"><button type="button" class="sbtn" data-s="2"><span>2</span>Choose weeks</button></li><li data-s="3"><button type="button" class="sbtn" data-s="3"><span>3</span>Split lessons</button></li><li data-s="4"><button type="button" class="sbtn" data-s="4"><span>4</span>Leave out</button></li><li data-s="5"><button type="button" class="sbtn" data-s="5"><span>5</span>Send to Toddle</button></li>
+  </ol>
+</header>
+
+<style>
+.drop{display:grid;place-items:center;gap:8px;margin-top:18px;border:3px dashed var(--rule);border-radius:14px;padding:40px 16px;text-align:center;background:var(--card);cursor:pointer}
+.drop.over{border-color:var(--teal);background:var(--tealbg)}
+.drop strong{font-size:20px}
+.drop .btn{display:inline-flex;align-items:center;margin-top:6px}
+#file{position:absolute;width:1px;height:1px;opacity:0}
+.status{margin:14px 0 0;min-height:1.5em;font-size:17px}
+.status.ok{padding:12px 14px;border-radius:10px;background:var(--tealbg)}
+.ready{display:flex;gap:20px;align-items:center;margin-top:18px;padding:24px;border:3px solid var(--teal);border-radius:14px;background:var(--tealbg)}
+.ready[hidden]{display:none}
+.tick{flex:none;width:72px;height:72px}
+.tick circle{fill:var(--teal)}.tick path{fill:none;stroke:#fff;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:50;stroke-dashoffset:50;animation:draw .5s .1s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.tick path{stroke-dashoffset:0}}
+.rtitle{margin:0;font:700 22px/1.2 Figtree,sans-serif}
+.rinfo{margin:6px 0 0;font-size:17px}
+.again{display:inline-flex;align-items:center;min-height:44px;color:var(--teal);font-weight:600;text-decoration:underline;cursor:pointer}
+.drop[hidden]{display:none}
+.status.err{padding:12px 14px;border-radius:10px;border:2px solid var(--warn);color:var(--warn)}
+</style>
+<section class="band step" id="s1">
+  <h2><span class="tile t1" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h4"/></svg></span><span class="stepno">Step 1 of 5</span>Add your SEQTA PDF</h2>
+  <p class="intro">Choose the PDF of your SEQTA course plan. It stays on your computer and is not uploaded anywhere.</p>
+  <ul class="need"><li>Your SEQTA course plan saved as a PDF</li><li>Toddle open in another tab</li></ul>
+  <label class="drop" id="drop" for="file">
+    <strong>Drag your PDF here</strong>
+    <span class="muted">or</span>
+    <span class="btn big">Choose PDF</span>
+  </label>
+  <input type="file" id="file" accept="application/pdf,.pdf">
+  <p class="status" id="status" role="status"></p>
+  <div class="ready" id="ready" hidden>
+    <svg class="tick" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30"/><path d="M18 33l9 9 19-20"/></svg>
+    <div>
+      <p class="rtitle">Your PDF is ready</p>
+      <p class="rinfo" id="rinfo"></p>
+      <label for="file" class="again">Use a different PDF</label>
+    </div>
+  </div>
+  <details class="help">
+    <summary>How do I get the PDF from SEQTA?</summary>
+    <ol>
+      <li>In SEQTA, open the course plan for your class.</li>
+      <li>Print it (Ctrl + P on Windows, Cmd + P on a Mac).</li>
+      <li>Where it asks which printer, choose <b>Save as PDF</b>.</li>
+      <li>Save it somewhere easy to find, like your Desktop or Downloads.</li>
+    </ol>
+  </details>
+  <div class="stepnav"><span></span><button class="btn go" type="button" data-go="2" id="go2" disabled>Continue</button></div>
+</section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;max-width:560px;margin-top:16px}
+.field{display:grid;gap:6px}
+.field>span{font-weight:600}
+select,input[type=text]{min-height:48px;padding:8px 12px;border:2px solid var(--rule);border-radius:10px;background:#fff;width:100%;font-size:17px}
+.range{max-width:560px;margin:14px 0 0;padding:12px 14px;border-radius:10px;background:var(--tealbg);font-size:17px}
+.range.warn{background:transparent;border:2px solid var(--warn);color:var(--warn)}
+</style>
+<section class="band step" id="s2" hidden>
+  <h2><span class="tile t2" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span><span class="stepno">Step 2 of 5</span>Which weeks are in this unit?</h2>
+  <p class="intro">Pick the first and last week of the unit you are adding now. For example, if your space unit runs from Term 3 Week 5 to Term 3 Week 9, choose those.</p>
+  <div class="two">
+    <label class="field"><span>First week</span><select id="start"></select></label>
+    <label class="field"><span>Last week</span><select id="end"></select></label>
+  </div>
+  <p id="range" class="range"></p>
+  <div class="stepnav"><button class="btn ghost go" type="button" data-go="1">Back</button><button class="btn go" type="button" data-go="3">Continue</button></div>
+</section>
+
+<style>
+.modes{display:grid;gap:10px;margin-top:16px;max-width:760px}
+.mode{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:14px 16px;border:2px solid var(--rule);border-radius:12px;cursor:pointer}
+.mode input{width:22px;height:22px;accent-color:var(--teal)}
+.mode b{font-size:17px}.mode small{display:block;color:var(--mute);font-size:15px}
+.mode:has(input:checked){border-color:var(--teal);background:var(--tealbg)}
+.eg{display:flex;gap:4px}
+.eg i{display:flex;gap:2px;padding:3px;border:2px solid var(--teal);border-radius:6px}
+.eg i::before{content:"";}
+.eg u{width:12px;height:16px;border-radius:2px;background:var(--teal);opacity:.55}
+@media(max-width:520px){.mode{grid-template-columns:auto minmax(0,1fr)}.eg{grid-column:2}}
+.preview{margin-top:26px}
+.preview h3{margin:0;font-size:18px}
+.strip{display:grid;margin-top:8px}
+.wk{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--rule)}
+.wk h4{margin:0;font:600 16px/1.2 Figtree,sans-serif}.wk h4 span{display:block;font-weight:400;font-size:14px;color:var(--mute)}
+.les{display:flex;flex-wrap:wrap;gap:8px}
+.le{display:flex;gap:4px;align-items:center;padding:5px 8px 5px 5px;border:2px solid var(--teal);border-radius:8px;background:var(--tealbg);font-size:13px;color:var(--teal);font-weight:600}
+.chip{min-width:28px;height:28px;padding:0 6px;display:grid;place-items:center;border-radius:5px;background:#fff;font-size:13px;font-weight:600}
+.empty{color:var(--mute);font-size:15px}
+.extra{margin-top:22px;max-width:760px}
+.extra .field{margin-top:12px}
+.extra small{color:var(--mute);font-size:15px}
+.check{display:flex;gap:12px;align-items:center;min-height:48px;font-size:17px}
+.check input{width:22px;height:22px;accent-color:var(--teal)}
+</style>
+<section class="band step" id="s3" hidden>
+  <h2><span class="tile t3" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="7" height="12" rx="1.5"/><rect x="12" y="6" width="4" height="12" rx="1"/><rect x="18" y="6" width="3" height="12" rx="1"/></svg></span><span class="stepno">Step 3 of 5</span>How should your lessons be split up?</h2>
+  <p class="intro">In Toddle, each week becomes a folder, and lessons go inside it as "learning experiences". If you're not sure, leave this on the first option.</p>
+  <div class="modes">
+    <label class="mode"><input type="radio" name="mode" value="default" checked><span><b>One per teaching day</b><small>A double or triple lesson stays together as one.</small></span><span class="eg" aria-hidden="true"><i><u></u><u></u></i><i><u></u></i><i><u></u></i></span></label>
+    <label class="mode"><input type="radio" name="mode" value="one"><span><b>One per lesson</b><small>Every lesson is separate, even each half of a double.</small></span><span class="eg" aria-hidden="true"><i><u></u></i><i><u></u></i><i><u></u></i><i><u></u></i></span></label>
+    <label class="mode"><input type="radio" name="mode" value="weekly"><span><b>One per week</b><small>The whole week goes in together.</small></span><span class="eg" aria-hidden="true"><i><u></u><u></u><u></u><u></u></i></span></label>
+  </div>
+  <p id="total" class="range" style="max-width:760px;margin-top:18px"></p>
+  <div class="stepnav"><button class="btn ghost go" type="button" data-go="2">Back</button><button class="btn go" type="button" data-go="4">Continue</button></div>
+</section>
+
+<section class="band step" id="s4" hidden>
+  <h2><span class="tile t4" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M6 18L18 6"/></svg></span><span class="stepno">Step 4 of 5</span>Anything to leave out?</h2>
+  <p class="intro">Some SEQTA lessons weren't real lessons, like NAPLAN, camp, exams or relief notes. Lessons about these words are left out. Most people can leave this as it is and click Continue.</p>
+  <label class="field" style="margin-top:18px"><span>Leave out lessons about</span><input type="text" id="skips" value="NAPLAN, Athletics Day, camp, exams, relief, cancelled"></label>
+  <ul class="how">
+    <li>A lesson that is only about one of these words is left out completely.</li>
+    <li>In a longer lesson that just mentions one, only that sentence is removed. The rest is kept.</li>
+    <li>To add a word, type a comma and then the word, for example: <i>, swimming carnival</i></li>
+  </ul>
+  <label class="check" style="margin-top:14px"><input type="checkbox" id="linksOut"> Also leave out web links (videos, Google Drive and so on)</label>
+  <div class="stepnav"><button class="btn ghost go" type="button" data-go="3">Back</button><button class="btn go" type="button" data-go="5">Continue</button></div>
+</section>
+
+<style>
+.before{margin-top:16px;padding:16px 18px;border-radius:12px;background:var(--card);border:1px solid var(--rule);max-width:760px}
+.before ol{margin:6px 0 0;padding-left:22px;font-size:17px}.before li{margin:6px 0}
+.progress{display:flex;gap:6px;margin:22px 0 0;max-width:760px}
+.progress span{flex:1;height:8px;border-radius:4px;background:var(--rule)}
+.progress span.on{background:var(--teal)}
+.card{max-width:760px;margin-top:14px;padding:22px;border:2px solid var(--teal);border-radius:14px}
+.card h3{margin:0;font-size:22px}
+.card .what{margin:8px 0 0;font-size:17px}
+.card .done{display:none;margin:14px 0 0;padding:12px 14px;border-radius:10px;background:var(--tealbg);font-size:17px}
+.card.copied .done{display:block}
+.card .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.card details{margin-top:14px}.card summary{cursor:pointer;color:var(--teal);font-size:15px;min-height:44px;display:flex;align-items:center}
+.card pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto;font:13px/1.5 ui-monospace,Menlo,monospace;background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:10px}
+.look{margin:14px 0 0;padding-left:22px;font-size:16px}.look li{margin:4px 0}
+.nav{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;max-width:760px;margin-top:14px}
+.fixes{max-width:760px;margin-top:28px}
+.fixes h3{margin:0;font-size:18px}
+.fix{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--rule)}
+.fix b{font-size:16px}.fix small{display:block;color:var(--mute);font-size:15px}
+.finish{display:none;max-width:760px;margin-top:14px;padding:22px;border-radius:14px;background:var(--tealbg);font-size:17px}
+.finish h3{margin:0 0 6px;font-size:22px}
+</style>
+<section class="band step" id="s5" hidden>
+  <h2><span class="tile t5" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></span><span class="stepno">Step 5 of 5</span>Send it to Toddle, one message at a time</h2>
+  <div class="before">
+    <b>First, in Toddle:</b>
+    <ol>
+      <li>Open the unit you are adding these lessons to.</li>
+      <li>Click the <b>Unit Flow</b> tab.</li>
+      <li>Open the <b>Curriculum design assistant</b> (the AI chat).</li>
+    </ol>
+    Keep this page open in another tab and switch between the two.
+  </div>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+  <div class="card" id="card"></div>
+  <div class="nav">
+    <button class="btn ghost" id="prev" type="button">Back</button>
+    <button class="btn" id="next" type="button">Toddle has replied, next message</button>
+  </div>
+  <div class="finish" id="finish">
+    <h3>All done</h3>
+    Your weeks and learning experiences should now be in Toddle's Unit Flow. Open each one and check it reads the same as SEQTA. To add another unit from the same PDF, click "Start another unit" below.
+  </div>
+  <div class="fixes">
+    <h3>Something not right? Copy one of these into Toddle</h3>
+    <div class="fix"><span><b>Toddle shortened or reworded my lessons</b><small>It should copy your words exactly.</small></span><button class="btn ghost fixbtn" type="button" data-fix="0">Copy fix</button></div>
+    <div class="fix"><span><b>Toddle removed something it shouldn't have</b><small>Check its "Removed" list, then send this. Paste the missing words after it.</small></span><button class="btn ghost fixbtn" type="button" data-fix="1">Copy fix</button></div>
+    <div class="fix"><span><b>Toddle stopped halfway</b><small>Its reply ended before the last week.</small></span><button class="btn ghost fixbtn" type="button" data-fix="2">Copy fix</button></div>
+    <div class="fix"><span><b>The weeks or learning experiences are wrong</b><small>Toddle made the wrong number of folders or learning experiences.</small></span><button class="btn ghost fixbtn" type="button" data-fix="3">Copy fix</button></div>
+  </div>
+  <div class="stepnav"><button class="btn ghost go" type="button" data-go="4">Back</button><button class="btn ghost go" type="button" data-go="2">Start another unit</button></div>
+</section>
+
+<style>
+.topbar{background:#1d1d20;color:#fff}
+.tb-in{max-width:900px;margin:0 auto;padding:0 16px;height:60px;display:flex;align-items:center;gap:12px}
+.logo{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--accent)}
+.logo svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.tb-in b{font-size:18px;font-weight:700}
+.tb-sub{margin-left:auto;color:#a9a9b3;font-size:14px}
+header.band{max-width:900px;padding:32px 16px 8px;border:0}
+.lede{color:var(--mute);font-size:17px}
+.stepper{gap:0;margin-top:20px;border-bottom:1px solid var(--rule)}
+.stepper li{border-radius:0;background:none;padding:10px 16px 12px;color:var(--mute);font-size:16px;border-bottom:3px solid transparent;margin-bottom:-1px}
+.stepper li span{width:24px;height:24px;border:0;background:#ececf1;color:var(--mute);font-size:13px}
+.stepper li.on{background:none;color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
+.stepper li.on span{background:var(--ink);color:#fff}
+.stepper li.done{color:var(--ink)}.stepper li.done span{background:var(--greenbg);color:var(--green)}
+@media(max-width:600px){.stepper li{padding:10px 10px 12px}.stepper li:not(.on){font-size:0}}
+.step{min-height:0;width:calc(100% - 32px);max-width:868px;margin:16px auto 40px;background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:clamp(20px,4vw,36px)}
+.step h2{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
+.step h2 .stepno{order:-1;flex-basis:100%;margin-bottom:2px;font-size:13px;font-weight:600;color:var(--mute);letter-spacing:.01em}
+.tile{display:grid;place-items:center;width:48px;height:48px;border-radius:12px;flex:none}
+.tile svg{width:26px;height:26px;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.t1{background:#fde8e8}.t1 svg{stroke:#e5484d}
+.t2{background:var(--purplebg)}.t2 svg{stroke:var(--purple)}
+.t3{background:#e3f6f6}.t3 svg{stroke:#1f9aa0}
+.t4{background:#eaf5e4}.t4 svg{stroke:#4f9a2e}
+.intro{color:#3d3d46}
+.btn{background:var(--accent);border-color:var(--accent);border-radius:8px}
+.btn:hover:not([disabled]){background:#d63c41}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid #d6d6dd}
+.btn.ghost:hover:not([disabled]){background:var(--soft);border-color:#c2c2cb}
+.drop{border:2px dashed #d6d6dd;background:var(--soft);border-radius:14px}
+.drop.over{border-color:var(--accent);background:var(--tealbg)}
+.need li::before{color:var(--green)}
+.help summary,.again{color:var(--accent)}
+.ready{border:1px solid #bfe5cf;background:var(--greenbg)}
+.tick circle{fill:var(--green)}
+.status.err{border:1px solid #f1c48f;background:#fff7ed}
+select,input[type=text]{border:1px solid #d6d6dd;border-radius:8px}
+select:focus,input[type=text]:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px #fde3e3}
+.range{background:var(--purplebg);color:#2e2763}
+.range.warn{background:#fff7ed;border:1px solid #f1c48f;color:var(--warn)}
+.mode{border:1px solid var(--rule);background:#fff}
+.mode:hover{border-color:#cfcfd8}
+.mode:has(input:checked){border:1px solid var(--accent);background:#fff8f7;box-shadow:0 0 0 1px var(--accent)}
+.mode input,.check input{accent-color:var(--accent)}
+.eg i{border-color:#c9c2f7;background:var(--purplebg)}.eg u{background:var(--purple);opacity:.45}
+.before{background:var(--soft);border:1px solid var(--rule)}
+.progress span{background:#ececf1}.progress span.on{background:var(--accent)}
+.card{border:1px solid var(--rule);box-shadow:0 1px 2px rgba(20,20,30,.04),0 6px 20px rgba(20,20,30,.05)}
+.card .done{background:var(--greenbg);color:#14532d}
+.card summary{color:var(--accent)}
+.card pre{background:var(--soft)}
+.finish{background:var(--greenbg);color:#14532d}
+.fix{border-bottom:1px solid var(--rule)}
+.stepnav{border-top:1px solid var(--rule)}
+</style>
+<style>
+.modes,.range,.before,.progress,.card,.nav,.fixes,.finish,.stepnav,.extra{max-width:none}
+.two{max-width:600px}
+.card h3,.finish h3{font-family:Figtree,system-ui,sans-serif;font-weight:700}
+@media(max-width:600px){.step{width:calc(100% - 24px)}header.band{padding:24px 14px 4px}}
+</style>
+<style>
+/* Portside branding: navy #01408a, orange #f7941d */
+:root,:root[data-theme=dark],:root[data-theme=light]{--accent:#01408a;--teal:#01408a;--tealbg:#eef3fa;--orange:#f7941d}
+.topbar{background:#01408a;border-bottom:4px solid var(--orange)}
+.tb-in{height:68px;gap:14px}
+.crest{width:auto;height:44px;display:block}
+.tb-name{display:grid;line-height:1.2}
+.tb-name b{font-size:17px;font-weight:700;letter-spacing:.01em}
+.tb-name span{font-size:14px;color:#ffd39b}
+.btn{background:#01408a;border-color:#01408a}
+.btn:hover:not([disabled]){background:#00336f}
+.stepper li.on{border-bottom-color:var(--orange)}
+.stepper li.on span{background:#01408a}
+.progress span.on{background:var(--orange)}
+.mode:has(input:checked){border-color:#01408a;background:#f3f7fc;box-shadow:0 0 0 1px #01408a}
+.drop.over{border-color:#01408a;background:#eef3fa}
+select:focus,input[type=text]:focus{border-color:#01408a;box-shadow:0 0 0 3px #d6e3f3}
+:focus-visible{outline-color:#f7941d}
+.t1{background:#fff1e0}.t1 svg{stroke:#d97706}
+.t2{background:#e8eff9}.t2 svg{stroke:#01408a}
+h1{color:#01408a}
+.range{background:#eef3fa;color:#0b2d5c}
+.eg i{border-color:#b9cce6;background:#eef3fa}.eg u{background:#01408a;opacity:.4}
+</style>
+<style>
+.sbtn{display:flex;align-items:center;gap:8px;min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;border-radius:6px}
+.sbtn span{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#ececf1;color:var(--mute);font-size:13px;font-weight:700}
+.stepper li{padding:2px 14px 6px}
+.stepper li.on .sbtn span{background:#01408a;color:#fff}
+.stepper li.done .sbtn span{background:var(--greenbg);color:var(--green)}
+.stepper li.locked .sbtn{cursor:default;opacity:.55}
+.stepper li:not(.locked):not(.on) .sbtn:hover{color:#01408a}
+@media(max-width:600px){.stepper li{padding:2px 8px 6px}.stepper li:not(.on) .sbtn{font-size:0;gap:0}}
+.t4{background:#fde8ec}.t4 svg{stroke:#c2334d}
+.t5{background:#eaf5e4}.t5 svg{stroke:#4f9a2e}
+.how{margin:12px 0 0;padding-left:20px;color:#3d3d46}.how li{margin:4px 0}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>{
+const MONTHS = 'Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec';
+const WEEK_RE = /^(?:\d{1,2}\s+)?T(\d)\s*W(\d{1,2})\s*$/;
+const LESSON_RE = new RegExp(`^(\\d{1,2})\\s+(\\d{1,2} (?:${MONTHS}) \\d{4})\\s*(.*)$`);
+const LABELS = new Set(['Essential learning', 'Homework', 'Assessments']);
+
+// Read one pdf.js page into lines, with link URLs placed after their link text
+async function pageLines(page) {
+  const vp = page.getViewport({ scale: 1 });
+  const tc = await page.getTextContent();
+  const ann = (await page.getAnnotations()).filter(a => a.url || a.unsafeUrl);
+  const items = tc.items.map(it => ({ s: it.str, eol: it.hasEOL, x: it.transform[4], y: it.transform[5], w: it.width, links: [] }));
+  ann.forEach(a => {
+    const url = a.url || a.unsafeUrl;
+    const [x1, y1, x2, y2] = a.rect;
+    const inside = items.filter(it => it.s.trim() && it.y >= y1 - 3 && it.y <= y2 + 3 && it.x + it.w / 2 >= x1 - 2 && it.x + it.w / 2 <= x2 + 2);
+    let target = inside[inside.length - 1];
+    if (!target) target = items.filter(it => it.s.trim()).sort((p, q) => Math.abs(p.y - (y1 + y2) / 2) - Math.abs(q.y - (y1 + y2) / 2))[0];
+    if (target && !target.links.includes(url)) target.links.push(url);
+  });
+  const lines = [];
+  let cur = null;
+  const flush = () => { if (cur) { cur.text = cur.text.replace(/\s+/g, ' ').trim(); lines.push(cur); } cur = null; };
+  items.forEach(it => {
+    if (cur && Math.abs(it.y - cur.y) > 2 && it.s.trim()) flush();
+    if (!cur) cur = { text: '', y: it.y, right: 0 };
+    if (it.s) {
+      const gap = cur.text && cur.lastEnd !== undefined ? it.x - cur.lastEnd : 0;
+      cur.text += (gap > 1.5 && !/\s$/.test(cur.text) && !/^\s/.test(it.s) ? ' ' : '') + it.s;
+      cur.lastEnd = it.x + it.w;
+      if (it.s.trim()) cur.right = Math.max(cur.right, it.x + it.w);
+    }
+    it.links.forEach(u => { cur.text += ` (${u})`; });
+    if (it.eol) flush();
+  });
+  flush();
+  return { lines: lines.filter(l => l.text), width: vp.width };
+}
+
+async function readPdfLines(pdf, onPage) {
+  let all = [];
+  for (let i = 1; i <= pdf.numPages; i++) {
+    if (onPage) onPage(i, pdf.numPages);
+    const { lines, width } = await pageLines(await pdf.getPage(i));
+    lines.forEach(l => { l.wrap = l.right > width - 110; });
+    all = all.concat(lines);
+  }
+  return cleanLines(all);
+}
+
+function cleanLines(lines) {
+  const out = [];
+  let inAssess = false;
+  for (const l of lines) {
+    const t = l.text;
+    if (/^Page \d+$/.test(t) || /^Printed [A-Z][a-z]+ \d{1,2}, \d{4}$/.test(t)) continue;
+    if (/^[•◦\s]+$/.test(t)) continue;
+    const isMarker = WEEK_RE.test(t) || LESSON_RE.test(t);
+    if (t === 'Assessments') { inAssess = true; continue; }
+    if (LABELS.has(t)) { inAssess = false; continue; }
+    if (isMarker) inAssess = false;
+    if (inAssess) continue;
+    out.push({ text: t, wrap: l.wrap });
+  }
+  // re-join lines the PDF wrapped at the right margin
+  const joined = [];
+  out.forEach(l => {
+    const prev = joined[joined.length - 1];
+    const listy = /^([-•*]|\d+[.)])\s/.test(l.text);
+    if (prev && prev.wrap && !listy && !WEEK_RE.test(l.text) && !LESSON_RE.test(l.text)) {
+      prev.text += ' ' + l.text; prev.wrap = l.wrap;
+    } else joined.push({ ...l });
+  });
+  return joined.map(l => l.text);
+}
+
+function findWeeks(lines) {
+  const weeks = [];
+  let cur = null;
+  lines.forEach(t => {
+    const m = t.match(WEEK_RE);
+    if (m) { cur = { term: +m[1], week: +m[2], label: `Term ${m[1]} Week ${m[2]}`, lines: [] }; weeks.push(cur); }
+    else if (/^\d{1,2}\s+T\s*W\s*$/.test(t)) cur = null; // SEQTA's empty trailing week
+    else if (cur) cur.lines.push(t);
+  });
+  return weeks;
+}
+
+const DANGLING = /\b(to|and|of|the|a|an|for|in|with|&|on)$/i;
+function findLessons(lines) {
+  const lessons = [];
+  lines.forEach(t => {
+    const m = t.match(LESSON_RE);
+    if (m) lessons.push({ num: +m[1], date: m[2], heading: m[3].trim(), body: [] });
+    else if (lessons.length) {
+      const L = lessons[lessons.length - 1];
+      if (!L.body.length && L.heading && DANGLING.test(L.heading)) L.heading += ' ' + t; // heading split over a page
+      else if (!L.body.length && !L.heading && t.length <= 80 && !/^https?:/.test(t)) L.heading = t; // heading on the line after the date
+      else L.body.push(t);
+    } else if (t.trim()) lessons.push({ num: null, date: null, heading: '', body: [t] });
+  });
+  return lessons;
+}
+
+function isSkipped(l, skips) {
+  const all = (l.heading + ' ' + l.body.join(' ')).trim().toLowerCase();
+  if (!all) return true;
+  return skips.some(s => s && all.length < 80 &&
+    new RegExp('\\b' + s.toLowerCase().replace(/(es|s)$/, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(s|es)?\\b').test(all));
+}
+
+function group(lessons, mode) {
+  if (!lessons.length) return [];
+  if (mode === 'weekly') return [lessons];
+  if (mode === 'one') return lessons.map(l => [l]);
+  const groups = [];
+  lessons.forEach(l => {
+    const last = groups[groups.length - 1];
+    if (last && (l.date === null || last[0].date === l.date)) last.push(l);
+    else groups.push([l]);
+  });
+  return groups;
+}
+
+// Within one learning experience, drop paragraphs already given by an earlier lesson,
+// and drop a later lesson that adds nothing new (same heading, no new text).
+function dedupe(lessons) {
+  const seen = new Set(), heads = new Set();
+  const out = [];
+  lessons.forEach(l => {
+    const body = l.body.filter(t => {
+      const k = t.trim().toLowerCase();
+      if (k.length < 12) return true;
+      return !seen.has(k);
+    });
+    l.body.forEach(t => { const k = t.trim().toLowerCase(); if (k.length >= 12) seen.add(k); });
+    const h = l.heading.trim().toLowerCase();
+    if (!body.length && (heads.has(h) || !h)) return;
+    if (h) heads.add(h);
+    out.push({ ...l, body });
+  });
+  return out;
+}
+
+const stripUrls = s => s.replace(/\s*\(?https?:\/\/[^\s)]+\)?/g, '').trim();
+
+const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const letter = i => i < 26 ? LETTERS[i] : LETTERS[Math.floor(i / 26) - 1] + LETTERS[i % 26];
+
+function build(weeks, o) {
+  return weeks.slice(o.startIdx, o.endIdx + 1).map((w, i) => {
+    let lessons = findLessons(w.lines).filter(l => !isSkipped(l, o.skips));
+    if (!o.keepLinks) lessons = lessons.map(l => ({ ...l, heading: stripUrls(l.heading), body: l.body.map(stripUrls).filter(Boolean) }));
+    const les = group(lessons, o.mode).map(g => ({ nums: g.map(l => l.num), lessons: dedupe(g) })).filter(x => x.lessons.length);
+    return { letter: letter(i), source: w.label, lessonCount: lessons.length, les };
+  });
+}
+
+function renderWeeks(ws) {
+  return ws.map(w => `=== Week ${w.letter} ===\n` + w.les.map((x, j) =>
+    `--- Learning experience ${j + 1} ---\n` + x.lessons.map(l =>
+      (l.heading ? `[Lesson heading] ${l.heading}\n` : '[Lesson heading] (none)\n') + l.body.join('\n')
+    ).join('\n[Next lesson]\n').trim()
+  ).join('\n\n')).join('\n\n');
+}
+
+function rules(o, parts) {
+  const modeLine = o.mode === 'one'
+    ? '- If a learning experience only says "As above" or "See earlier lesson", copy in the content of the learning experience before it.'
+    : '- Text that only says "As above" or "See earlier lesson" adds nothing. Leave it out.';
+  const skipLine = o.skips.length ? `\n- Sentences that are only about: ${o.skips.join(', ')}.` : '';
+  return `I'm going to send you the text of a SEQTA course export in ${parts} part${parts > 1 ? 's' : ''}. It has already been split into weeks and learning experiences. Turn each part into a Unit Flow draft using the rules below. Don't give me an overview, a vision statement or a pacing table, and don't ask questions before you start. Don't add anything to the unit yet. Show me the draft, then stop and wait for my next message.
+
+THE MOST IMPORTANT RULE (this overrides everything else)
+Every heading and every sentence of body text must be brought across, word for word, unchanged.
+- Never summarise, shorten, paraphrase, reword, reorder or "tidy up" the text.
+- Never change "you/we" to "students" or rewrite instructions in a different voice.
+- Never add your own sentences, explanations, goals or due-date reminders.
+- Keep every lesson heading in the body text, including the one you also use as the title. Lesson headings are the lines starting "[Lesson heading]". Copy the heading text without that marker.
+- Keep every question, list item, quote, word count, page number, condition, assessment criterion, resource title and reference to attachments.${o.keepLinks ? ' Keep every web link, including the links in brackets after link text, e.g. "This video (https://...)".' : ''}
+- Keep student-facing class expectations and rules.
+- Keep the line breaks, lists and dashes exactly as given. Never change a word.
+- When you are unsure whether something should be removed, keep it.
+
+STRUCTURE IS FIXED
+- Each "=== Week X ===" line is a folder. Use exactly that folder name.
+- Each "--- Learning experience N ---" block becomes one learning experience in that folder. Don't merge, split or reorder them, and don't move text between them.
+- "[Next lesson]" marks where one lesson ends and the next begins inside the same learning experience. Don't copy that marker. Start the next lesson's text on a new line.
+- Title each learning experience with its first "[Lesson heading]", copied exactly. If that heading is "(none)", use the next lesson heading in the same learning experience, or "Untitled" if there isn't one. If two in the same week would have the same title, add (Part 1), (Part 2) and so on.
+- Numbering: if a week has more than one learning experience, start each title with its number in that week, followed by a full stop and a space: "1. ", "2. ", "3. " and so on, restarting at 1 in every week. If a week has only one learning experience, don't number it.
+${modeLine}
+- If a learning experience has no student-facing content left after the removals below, leave it out.
+
+THE ONLY THINGS YOU MAY REMOVE
+Remove whole items only. Never delete words from inside a sentence that you are keeping.
+- Calendar dates on their own, and whole sentences that only give a due date (e.g. "Task 2 is due this Friday, March 20th.").
+- File names ending in .docx, .pdf, .pptx, .mp4 (including copy numbers such as "(1) (2)").
+- Leftover empty list numbers such as "1. 2. 3. 4.".${skipLine}
+- Relief notes: whole sentences written to a teacher, not to students. Remove a sentence if it:
+  - thanks or addresses a staff member by name
+  - says who is covering or with which class
+  - says where materials or students physically are (rooms, desks, cupboards, compactus)
+  - gives behaviour management tips to the teacher (e.g. "Ask for 'seating plan'", "Happy for them to start with 10 minutes of working in 'silent mode'")
+  - reports what a class already did or how many were absent
+  - names a class code (e.g. 9G, 9J, 9A) or an individual student
+  - is a planning aside (e.g. "Not today", "If we have time", "move this til later", "Lesson cancelled")
+  Rules and expectations written TO students are NOT relief notes. Keep them.
+
+FORMAT
+Use exactly this layout. Put the title on its own line, never "Title: content".
+
+Week [letter]
+Learning experience
+[number, if the week has more than one] [title]
+[all headings and body text, copied verbatim]
+
+For example, a week with 3 learning experiences has titles starting "1. ", "2. " and "3. ".
+
+REMOVED TEXT LOG
+At the very end of your reply, under the heading "Removed", list every sentence or item you removed, copied exactly, with the reason in brackets (date, file name, relief note, skipped). If you removed nothing, write "Removed: nothing".
+
+CHECK BEFORE RESPONDING
+1. Go back through the text sentence by sentence. Every sentence must appear in your draft exactly as written, or be listed under "Removed". If any sentence is in neither place, add it to the draft.
+2. Confirm no sentence has been reworded, shortened or merged, and that you haven't added any sentence that isn't in the text.
+3. Confirm your folders and learning experiences match the "===" and "---" markers exactly, in number and order, and that titles are numbered 1., 2., 3. in any week with more than one.
+
+REMEMBER: copying every heading and sentence unchanged matters more than anything else in these instructions.
+
+PART 1 OF ${parts}
+`;
+}
+
+function nextLine(i, parts) {
+  return `PART ${i} OF ${parts}
+Same rules as before. Most important: bring across every heading and sentence word for word, unchanged. Never summarise, reword or shorten, and when unsure, keep it. Remove only whole dates, file names, skipped items and relief notes, never words from inside a kept sentence. Number the titles 1., 2., 3. in any week with more than one learning experience, put each title on its own line, list everything you removed under "Removed" at the end, and do the sentence-by-sentence check before responding.
+`;
+}
+
+
+const $ = id => document.getElementById(id);
+let WEEKS = [], MSGS = [], CUR = 0;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+const PASTE = isMac ? 'Cmd + V' : 'Ctrl + V';
+
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('s2t-' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('s2t-' + k, JSON.stringify(v)); } catch (e) {} }
+};
+
+function setStatus(msg, kind) { const s = $('status'); s.textContent = msg; s.className = 'status' + (kind ? ' ' + kind : ''); s.hidden = !msg; }
+function showReady(on, info) { $('ready').hidden = !on; $('drop').hidden = on; if (on) { $('rinfo').textContent = info; setStatus(''); } }
+
+async function readPdf(file) {
+  if (!window.pdfjsLib) throw new Error('The PDF reader did not load. Check you are connected to the internet, then refresh this page.');
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+  return readPdfLines(pdf, (i, n) => setStatus(`Reading page ${i} of ${n}…`));
+}
+
+let STEP = 1;
+function goStep(n) {
+  if (n > 1 && !WEEKS.length) n = 1;
+  STEP = n;
+  [1, 2, 3, 4, 5].forEach(i => { $('s' + i).hidden = i !== n; });
+  document.querySelectorAll('#stepper li').forEach(li => {
+    const s = +li.dataset.s;
+    li.className = (s === n ? 'on' : s < n ? 'done' : '') + (!WEEKS.length && s > 1 ? ' locked' : '');
+    const btn = li.querySelector('button');
+    if (s === n) btn.setAttribute('aria-current', 'step'); else btn.removeAttribute('aria-current');
+    btn.disabled = !WEEKS.length && s > 1;
+  });
+  $('lede').hidden = n !== 1;
+  if (n === 5) { CUR = 0; renderCard(); }
+  window.scrollTo(0, 0);
+  const h = $('s' + n).querySelector('h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+}
+document.querySelectorAll('.go, .sbtn').forEach(b => b.addEventListener('click', () => goStep(+(b.dataset.go || b.dataset.s))));
+
+function load(lines, name) {
+  WEEKS = findWeeks(lines);
+  if (!WEEKS.length) {
+    showReady(false);
+    setStatus(`"${name}" doesn't look like a SEQTA course plan, because no weeks (like "T1 W1") were found in it. Check you chose the right PDF, and that it was saved from SEQTA's course plan.`, 'err');
+    $('go2').disabled = true;
+    return;
+  }
+  showReady(true, `"${name}" has ${WEEKS.length} weeks, from ${WEEKS[0].label} to ${WEEKS[WEEKS.length - 1].label}. Click Continue.`);
+  const opts = WEEKS.map((w, i) => `<option value="${i}">${esc(w.label)}</option>`).join('');
+  $('start').innerHTML = opts; $('end').innerHTML = opts;
+  $('start').value = 0; $('end').value = Math.min(9, WEEKS.length - 1);
+  $('go2').disabled = false;
+  update();
+  goStep(1);
+  $('go2').focus();
+}
+
+function settings() {
+  let s = +$('start').value, e = +$('end').value;
+  if (e < s) { e = s; $('end').value = s; }
+  return {
+    startIdx: s, endIdx: e,
+    mode: document.querySelector('input[name=mode]:checked').value,
+    skips: $('skips').value.split(',').map(x => x.trim()).filter(Boolean),
+    keepLinks: !$('linksOut').checked
+  };
+}
+
+function update() {
+  if (!WEEKS.length) return;
+  const o = settings();
+  store.set('mode', o.mode); store.set('skips', $('skips').value); store.set('links', o.keepLinks);
+  const ws = build(WEEKS, o);
+  const n = ws.length;
+  const rg = $('range');
+  rg.textContent = n > 10
+    ? `You've chosen ${n} weeks. That's more than a usual unit. Check the first and last week are just for this unit.`
+    : `${n} week${n > 1 ? 's' : ''} chosen. In Toddle, ${WEEKS[o.startIdx].label} will be called Week A${n > 1 ? ` and ${WEEKS[o.endIdx].label} will be Week ${ws[n - 1].letter}` : ''}.`;
+  rg.classList.toggle('warn', n > 10);
+
+  const total = ws.reduce((t, w) => t + w.les.length, 0);
+  $('total').textContent = `This will make ${n} week folder${n > 1 ? 's' : ''} in Toddle, with ${total} learning experience${total === 1 ? '' : 's'} altogether.`;
+
+  // Size messages automatically: add weeks until about 6,000 characters of lesson text, max 3 weeks
+  const LIMIT = 6000, MAXW = 3;
+  const batches = [];
+  ws.forEach(w => {
+    const size = renderWeeks([w]).length;
+    const last = batches[batches.length - 1];
+    if (last && last.length < MAXW && last.size + size <= LIMIT) { last.push(w); last.size += size; }
+    else { const nb = [w]; nb.size = size; batches.push(nb); }
+  });
+  const parts = batches.length;
+  MSGS = batches.map((b, i) => {
+    const span = `Week ${b[0].letter}${b.length > 1 ? ' to Week ' + b[b.length - 1].letter : ''}`;
+    const counts = b.map(w => `Week ${w.letter}: ${w.les.length}`).join(', ');
+    return {
+      title: `Message ${i + 1} of ${parts + 1}: ${span}`,
+      what: i === 0
+        ? `This first message tells Toddle the rules and gives it ${span}. It is long, and that's fine.`
+        : `This gives Toddle ${span}.`,
+      look: [
+        `Toddle shows a draft of ${span}. It does not add anything to the unit yet.`,
+        `Each week has the right number of learning experiences: ${counts}.`,
+        'The wording matches SEQTA. Nothing is shortened or reworded.',
+        'At the end there is a "Removed" list. Check nothing important is in it.'
+      ],
+      text: (i === 0 ? rules(o, parts) : nextLine(i + 1, parts)) + '\n' + renderWeeks(b)
+    };
+  });
+  MSGS.push({
+    title: `Message ${parts + 1} of ${parts + 1}: Add it all to the Unit Flow`,
+    what: 'Only send this once every draft looks right. It tells Toddle to put the folders and learning experiences into your unit.',
+    look: ['Toddle adds the week folders and learning experiences to the Unit Flow.', 'Click around the Unit Flow to check they are there.'],
+    text: 'Add every folder and learning experience you drafted in this chat to the unit flow, in order, exactly as drafted. Don\'t change any wording.'
+  });
+  CUR = 0;
+  renderCard();
+}
+
+function renderCard() {
+  const m = MSGS[CUR];
+  $('progress').innerHTML = MSGS.map((_, i) => `<span class="${i <= CUR ? 'on' : ''}"></span>`).join('');
+  $('card').className = 'card';
+  $('card').innerHTML = `<h3>${esc(m.title)}</h3><p class="what">${esc(m.what)}</p>
+    <div class="row"><button class="btn big" id="copy" type="button">Copy message ${CUR + 1}</button></div>
+    <p class="done" role="status"><b>Copied.</b> Now go to Toddle, click in the chat box, press <b>${PASTE}</b> to paste, then press Enter. Wait for Toddle to finish replying.</p>
+    <p style="margin:16px 0 0;font-weight:600">When Toddle replies, check:</p>
+    <ul class="look">${m.look.map(l => `<li>${esc(l)}</li>`).join('')}</ul>
+    <details><summary>Show the message text</summary><pre>${esc(m.text)}</pre></details>`;
+  $('prev').disabled = CUR === 0;
+  const last = CUR === MSGS.length - 1;
+  $('next').textContent = last ? 'Toddle has added it, I\'m finished' : 'Toddle has replied, go to the next message';
+  $('finish').style.display = 'none';
+}
+
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; } catch (e) {
+    const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (e2) {}
+    ta.remove(); return ok;
+  }
+}
+
+$('card').addEventListener('click', async e => {
+  if (e.target.id !== 'copy') return;
+  const ok = await copyText(MSGS[CUR].text);
+  if (ok) { $('card').classList.add('copied'); e.target.textContent = `Copied. Copy message ${CUR + 1} again`; }
+  else e.target.textContent = 'Copying didn\'t work. Open "Show the message text" and copy it by hand';
+});
+$('next').addEventListener('click', () => {
+  if (CUR < MSGS.length - 1) { CUR++; renderCard(); $('card').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  else { $('finish').style.display = 'block'; $('finish').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+});
+$('prev').addEventListener('click', () => { if (CUR > 0) { CUR--; renderCard(); } });
+
+const FIXES = [
+  'That is summarised or reworded. Redo it, copying every heading and sentence word for word from the text I gave you. Don\'t shorten anything.',
+  'You removed something that should have stayed. Put it back exactly as it was written, in the right place, and show me the corrected draft. Here is the text to put back:',
+  'Your reply stopped before the end. Continue from exactly where you stopped, using the same rules, until every week in my last message is done.',
+  'The folders or learning experiences don\'t match the "===" and "---" markers in my message. Redo the draft with exactly one folder per "===" line and exactly one learning experience per "---" block, in the same order.'
+];
+document.querySelectorAll('.fixbtn').forEach(b => b.addEventListener('click', async () => {
+  const ok = await copyText(FIXES[+b.dataset.fix]);
+  b.textContent = ok ? 'Copied' : 'Copy failed';
+  setTimeout(() => { b.textContent = 'Copy fix'; }, 2500);
+}));
+
+const drop = $('drop');
+['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if (f) handleFile(f); });
+$('file').addEventListener('change', e => { const f = e.target.files[0]; if (f) handleFile(f); e.target.value = ''; });
+
+async function handleFile(f) {
+  if (!/\.pdf$/i.test(f.name) && f.type !== 'application/pdf') {
+    setStatus(`"${f.name}" isn't a PDF. Save your SEQTA course plan as a PDF first (see "How do I get the PDF from SEQTA?" below).`, 'err');
+    return;
+  }
+  try { showReady(false); setStatus('Reading your PDF…'); load(await readPdf(f), f.name); }
+  catch (err) { $('go2').disabled = true; setStatus('Sorry, that PDF couldn\'t be read. ' + (err.message || '') + ' Try saving it from SEQTA again.', 'err'); }
+}
+
+['start', 'end', 'skips'].forEach(id => $(id).addEventListener('input', update));
+$('linksOut').addEventListener('change', update);
+document.querySelectorAll('input[name=mode]').forEach(r => r.addEventListener('change', update));
+
+const m0 = store.get('mode', 'default');
+const r0 = document.querySelector(`input[name=mode][value="${m0}"]`); if (r0) r0.checked = true;
+{ let sk = store.get('skips', 'NAPLAN, Athletics Day, camp, exams, relief, cancelled');
+  if (['NAPLAN, Athletics Day, cancelled', 'NAPLAN, Athletics Day, camp, cancelled'].includes(sk)) sk = 'NAPLAN, Athletics Day, camp, exams, relief, cancelled';
+  $('skips').value = sk; }
+goStep(1);
+$('linksOut').checked = !store.get('links', true);
+}</script>
+</body></html>
