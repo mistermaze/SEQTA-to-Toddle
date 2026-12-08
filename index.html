@@ -188,9 +188,9 @@ select,input[type=text]{min-height:48px;padding:8px 12px;border:2px solid var(--
     <label class="mode"><input type="radio" name="content" value="titles"><span><b>Titles only</b><small>Empty learning experiences with just their titles, ready for you to fill in.</small></span></label>
   </div>
 
-  <h3 class="q">Attached files</h3>
-  <p class="muted" style="margin:4px 0 0">Toddle's AI can't move your Word, PDF or PowerPoint files, so you will add them yourself.</p>
-  <label class="check" style="margin-top:6px"><input type="checkbox" id="filesReminder" checked> Put a list of the files to attach at the end of each learning experience, as a reminder</label>
+  <h3 class="q">Attached files and resource links</h3>
+  <p class="muted" style="margin:4px 0 0">Toddle's AI can't move your Word, PDF or PowerPoint files. SEQTA also leaves the web address out of resource links (like "Chapter 4 Summary") when it makes the PDF. You will add these yourself.</p>
+  <label class="check" style="margin-top:6px"><input type="checkbox" id="filesReminder" checked> Put a list of the files and links to add at the end of each learning experience, as a reminder</label>
 
   <h3 class="q">Leave out lessons about</h3>
   <label class="field" style="margin-top:8px"><span class="sr">Leave out lessons about</span><input type="text" id="skips" value="NAPLAN, Athletics Day, camp, exams, relief, cancelled, no lesson"></label>
@@ -474,13 +474,19 @@ function cleanLines(lines) {
   }
   // re-join lines the PDF wrapped at the right margin
   const joined = [];
+  const URL_TAIL = /https?:\/\/\S*[\/?=&#\-]$/;          // a web address cut off mid-way
   out.forEach(l => {
     const prev = joined[joined.length - 1];
     const listy = /^([-•*]|\d+[.)])\s/.test(l.text);
-    if (prev && prev.wrap && !listy && !WEEK_RE.test(l.text) && !LESSON_RE.test(l.text)) {
+    const marker = WEEK_RE.test(l.text) || LESSON_RE.test(l.text);
+    if (prev && !marker && URL_TAIL.test(prev.text) && /^[A-Za-z0-9_%=&?#\/.\-]+/.test(l.text)) {
+      prev.text += l.text; prev.wrap = l.wrap;                 // rejoin a split web address
+    } else if (prev && prev.wrap && !listy && !marker && !prev.text.includes('\u2003') && !l.text.includes('\u2003')) {
       prev.text += ' ' + l.text; prev.wrap = l.wrap;
     } else joined.push({ ...l });
   });
+  // a web address split inside a line ("...gYke- ypKA...")
+  joined.forEach(l => { l.text = l.text.replace(/(https?:\/\/\S*[\/?=&#\-]) (?=[A-Za-z0-9_%=&?#\/.\-]+)/g, '$1'); });
   return joined.map(l => l.text);
 }
 
@@ -569,15 +575,27 @@ const stripUrls = s => s.replace(/\[([^\]]*)\]\(https?:\/\/[^)\s]+\)/g, (m, t) =
 
 // ---- Attachment names -------------------------------------------------
 const EXT = 'docx?|pdf|pptx?|xlsx?|mp4|mov|m4v|png|jpe?g|gif|zip|key|pages|numbers|txt|csv|psd|ai|indd';
-const FILE_RE = new RegExp(`([^\\s.!?:][^.!?:]*?\\.(?:${EXT}))(?=\\s|$)`, 'gi');
+const FILE_RE = new RegExp(`([^\\s.!?:](?:[^.!?:]|\\.(?:${EXT})(?=\\.))*?\\.(?:${EXT}))(?=\\s|$)`, 'gi');
+const FILE_ONLY = new RegExp(`^\\S.*\\.(?:${EXT})$`, 'i'); // a whole chunk that is one file name (dots allowed inside)
 // Pull attachment names off a line. Only takes them when they sit after the sentence text
 // (or make up the whole line), so ordinary sentences are never cut.
 function splitFiles(line, chunk) {
   if (line.includes('\u2003')) {
-    const parts = line.split('\u2003').map(p => splitFiles(p, true));
-    const files = parts.flatMap(p => p.files);
-    const text = parts.map(p => p.text).filter(Boolean).join(' ');
-    return { text, files };
+    // A row of SEQTA resource boxes: file names, plus link resources whose web address SEQTA doesn't print
+    const chunks = line.split('\u2003').map(s => s.trim()).filter(Boolean);
+    const isFile = ch => FILE_ONLY.test(ch);
+    const titleLike = ch => ch.split(/\s+/).length <= 8 && !/[.!?]$/.test(ch) && !/https?:\/\//.test(ch) && /[A-Za-z]/.test(ch);
+    if (chunks.length > 1 && (chunks.some(isFile) || chunks.every(titleLike))) {
+      const files = [], links = [], text = [];
+      chunks.forEach(ch => {
+        if (isFile(ch)) files.push(ch);
+        else if (ch.split(/\s+/).length <= 8 && !/[.!?]$/.test(ch) && !/https?:\/\//.test(ch)) links.push(ch);
+        else text.push(ch);
+      });
+      return { text: text.join(' '), files, links };
+    }
+    const parts = chunks.map(p => splitFiles(p, true));
+    return { text: parts.map(p => p.text).filter(Boolean).join(' '), files: parts.flatMap(p => p.files), links: [] };
   }
   const hits = [...line.matchAll(FILE_RE)];
   if (!hits.length) return { text: line, files: [] };
@@ -744,6 +762,8 @@ function build(weeks, o) {
       const removed = [];
       l.body.forEach(t => {
         const s = splitFiles(t); files.push(...s.files);
+        if (o.filesReminder !== false) (s.links || []).forEach(k => files.push({ link: k }));
+        else if (s.links && s.links.length) s.text = [s.text, s.links.join(' ')].filter(Boolean).join(' ');
         let txt = s.text.replace(/\u2003/g, ' ').trim();
         if (o.relief !== false) { const r = stripRelief(txt, t => !!(o.keep && o.keep.has(`${letter(i)}|${t}`))); txt = r.text; removed.push(...r.removed); }
         if (o.keepLinks) txt = plainLinks(txt);
@@ -760,9 +780,10 @@ function build(weeks, o) {
     if (o.mode === 'default') groups = mergeSame(groups);
     const les = groups.map(g => ({
       nums: g.map(l => l.num), lessons: dedupe(g), merged: !!g.merged,
-      files: [...new Set(g.flatMap(l => l.files).map(cleanFile))],
+      files: [...new Set(g.flatMap(l => l.files).filter(f => typeof f === 'string').map(cleanFile))],
+      links: [...new Set(g.flatMap(l => l.files).filter(f => typeof f === 'object').map(f => f.link))],
       removed: g.flatMap(l => l.removed || [])
-    })).filter(x => x.lessons.length || x.files.length);
+    })).filter(x => x.lessons.length || x.files.length || x.links.length);
     les.forEach(x => { if (!x.lessons.length) x.lessons = [{ heading: '', body: [] }]; });
     titleLEs(les);
     return { letter: letter(i), source: w.label, lessonCount: lessons.length, les };
@@ -794,7 +815,7 @@ function renderWeeks(ws, opt = {}) {
     if (!opt.titlesOnly) s += '\n' + x.lessons.map((l, k) =>
       (k === 0 ? '' : l.heading ? `[Lesson heading] ${l.heading}\n` : '') + l.body.join('\n')
     ).join('\n[Next lesson]\n').trim();
-    if (opt.filesReminder && x.files.length) s += '\nReminder - files to attach\n' + x.files.map(f => `- ${f}`).join('\n');
+    if (opt.filesReminder && (x.files.length || x.links.length)) s += '\nReminder - files and links to add\n' + x.files.map(f => `- ${f}`).concat(x.links.map(k => `- ${k} (web link - copy the address from SEQTA)`)).join('\n');
     return s;
   }).join('\n\n')).join('\n\n');
 }
@@ -825,12 +846,12 @@ STRUCTURE IS FIXED
 - "[Next lesson]" marks where one lesson ends and the next begins inside the same learning experience. Don't copy that marker. Start the next lesson's text on a new line.
 - Each learning experience starts with a "[Title]" line. Use that text exactly as the learning experience title, including any number at the start (like "1.") and any "(Part 1)" at the end. The title is everything on the [Title] line, including any colons (:), and nothing else. Never split a title at a colon, never move part of a title into the description, and never add description text or a link to the title. Always start the description on a new line under the title, even when the description begins with a link. Don't put the [Title] line in the description.
 ${modeLine}
-- If a learning experience has no student-facing content left after the removals below, leave it out.${o.filesReminder ? '\n- Some learning experiences end with a "Reminder - files to attach" line and a list of file names. Copy that line and the list exactly, at the end of the description, never in the title. It is a reminder for the teacher. Don\'t remove it.' : ''}
+- If a learning experience has no student-facing content left after the removals below, leave it out.${o.filesReminder ? '\n- Some learning experiences end with a "Reminder - files and links to add" line and a list of files and links. Copy that line and the list exactly, at the end of the description, never in the title. It is a reminder for the teacher. Don\'t remove it.' : ''}
 
 THE ONLY THINGS YOU MAY REMOVE
 Remove whole items only. Never delete words from inside a sentence that you are keeping.
 - Calendar dates on their own, and whole sentences that only give a due date (e.g. "Task 2 is due this Friday, March 20th.").
-- File names ending in .docx, .pdf, .pptx, .mp4 (including copy numbers such as "(1) (2)"), except in the "Reminder - files to attach" list, which must be kept exactly.
+- File names ending in .docx, .pdf, .pptx, .mp4 (including copy numbers such as "(1) (2)"), except in the "Reminder - files and links to add" list, which must be kept exactly.
 - Leftover empty list numbers such as "1. 2. 3. 4.".${skipLine}
 - Relief notes: whole sentences written to a teacher, not to students. Remove a sentence if it:
   - thanks or addresses a staff member by name
@@ -853,7 +874,7 @@ Learning experience
 
 
 REMOVED TEXT LOG
-At the very end of your reply, under the heading "Removed", list every sentence or item you removed, copied exactly, with the reason in brackets (date, file name, relief note, skipped). Don't list the file names in a "Reminder - files to attach" list, because they are kept, not removed. If you removed nothing, write "Removed: nothing".
+At the very end of your reply, under the heading "Removed", list every sentence or item you removed, copied exactly, with the reason in brackets (date, file name, relief note, skipped). Don't list the file names in a "Reminder - files and links to add" list, because they are kept, not removed. If you removed nothing, write "Removed: nothing".
 
 CHECK BEFORE RESPONDING
 1. Go back through the text sentence by sentence. Every sentence must appear in your draft exactly as written, or be listed under "Removed". If any sentence is in neither place, add it to the draft.
@@ -868,7 +889,7 @@ PART 1 OF ${parts}
 
 function nextLine(i, parts, o) {
   return `PART ${i} OF ${parts}
-Same rules as before. Most important: bring across every heading and sentence word for word, unchanged. Never summarise, reword or shorten, and when unsure, keep it. Remove only whole dates, file names, skipped items and relief notes, never words from inside a kept sentence.${o.keepLinks ? ' Keep every web address exactly as written, as plain text, with all the words before and after it (do not format, shorten or remove any).' : ''} Use each whole [Title] line exactly as the title, on its own line, with nothing else in it (never split it at a colon, and start the description on a new line even if it begins with a link). Don't join lines or add punctuation, and never write web code like <a href>. Only remove a sentence as a relief note if it clearly is one; student instructions, resource names and codes always stay. List everything you removed under "Removed" at the end (not the "Reminder - files to attach" names), and do the checks before responding.
+Same rules as before. Most important: bring across every heading and sentence word for word, unchanged. Never summarise, reword or shorten, and when unsure, keep it. Remove only whole dates, file names, skipped items and relief notes, never words from inside a kept sentence.${o.keepLinks ? ' Keep every web address exactly as written, as plain text, with all the words before and after it (do not format, shorten or remove any).' : ''} Use each whole [Title] line exactly as the title, on its own line, with nothing else in it (never split it at a colon, and start the description on a new line even if it begins with a link). Don't join lines or add punctuation, and never write web code like <a href>. Only remove a sentence as a relief note if it clearly is one; student instructions, resource names and codes always stay. List everything you removed under "Removed" at the end (not the "Reminder - files and links to add" names), and do the checks before responding.
 `;
 }
 
@@ -894,7 +915,7 @@ RULES
 - Each "=== Week X ===" line is a folder. Use exactly that folder name.
 - Each "--- Learning experience N ---" block becomes one learning experience in that folder, in the same order. Don't merge, split, reorder, add or leave out any.
 - Use the text of each "[Title]" line exactly as the learning experience title, including any number at the start (like "1.") and any "(Part 1)" at the end. The title is everything on the [Title] line, including any colons (:). Never split a title at a colon.
-- ${o.filesReminder ? 'If a learning experience has a "Reminder - files to attach" line and a list of file names under it, put exactly those lines in its description and nothing else. Otherwise leave the description empty.' : 'Leave every learning experience description completely empty.'}
+- ${o.filesReminder ? 'If a learning experience has a "Reminder - files and links to add" line and a list of files and links under it, put exactly those lines in its description and nothing else. Otherwise leave the description empty.' : 'Leave every learning experience description completely empty.'}
 - Don't write any descriptions, goals, activities, questions or anything else of your own.
 
 CHECK BEFORE RESPONDING
@@ -906,7 +927,7 @@ PART 1 OF ${parts}
 
 function nextLineTitles(i, parts, o) {
   return `PART ${i} OF ${parts}
-Same rules as before. Use each whole [Title] line exactly as the title (never split it at a colon). ${o.filesReminder ? 'Only put the "Reminder - files to attach" lines in a description; leave every other description empty.' : 'Leave every description empty.'} Don't add anything of your own.
+Same rules as before. Use each whole [Title] line exactly as the title (never split it at a colon). ${o.filesReminder ? 'Only put the "Reminder - files and links to add" lines in a description; leave every other description empty.' : 'Leave every description empty.'} Don't add anything of your own.
 `;
 }
 
