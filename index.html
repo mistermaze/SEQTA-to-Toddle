@@ -62,7 +62,7 @@ h2[tabindex]:focus{outline:none}
   <h1>Move a SEQTA unit into Toddle</h1>
   <p class="lede" id="lede">Copies your SEQTA lessons into Toddle's Unit Flow without changing your wording. One unit at a time, about 10 minutes.</p>
   <ol class="stepper" id="stepper" aria-label="Progress">
-    <li data-s="1"><button type="button" class="sbtn" data-s="1"><span>1</span>Add PDF</button></li><li data-s="2"><button type="button" class="sbtn" data-s="2"><span>2</span>Choose weeks</button></li><li data-s="3"><button type="button" class="sbtn" data-s="3"><span>3</span>Split lessons</button></li><li data-s="4"><button type="button" class="sbtn" data-s="4"><span>4</span>Leave out</button></li><li data-s="5"><button type="button" class="sbtn" data-s="5"><span>5</span>Send to Toddle</button></li>
+    <li data-s="1"><button type="button" class="sbtn" data-s="1"><span>1</span>Add PDF</button></li><li data-s="2"><button type="button" class="sbtn" data-s="2"><span>2</span>Choose weeks</button></li><li data-s="3"><button type="button" class="sbtn" data-s="3"><span>3</span>Split lessons</button></li><li data-s="4"><button type="button" class="sbtn" data-s="4"><span>4</span>What to include</button></li><li data-s="5"><button type="button" class="sbtn" data-s="5"><span>5</span>Send to Toddle</button></li>
   </ol>
 </header>
 
@@ -179,15 +179,31 @@ select,input[type=text]{min-height:48px;padding:8px 12px;border:2px solid var(--
 </section>
 
 <section class="band step" id="s4" hidden>
-  <h2><span class="tile t4" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M6 18L18 6"/></svg></span><span class="stepno">Step 4 of 5</span>Anything to leave out?</h2>
-  <p class="intro">Some SEQTA lessons weren't real lessons, like NAPLAN, camp, exams or relief notes. Lessons about these words are left out. Most people can leave this as it is and click Continue.</p>
-  <label class="field" style="margin-top:18px"><span>Leave out lessons about</span><input type="text" id="skips" value="NAPLAN, Athletics Day, camp, exams, relief, cancelled"></label>
+  <h2><span class="tile t4" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h8"/><path d="M16 16.5l2 2 3.5-4"/></svg></span><span class="stepno">Step 4 of 5</span>What should go into Toddle?</h2>
+  <p class="intro">Most people can leave all of this as it is and click Continue.</p>
+
+  <h3 class="q">What goes in each learning experience?</h3>
+  <div class="modes" style="margin-top:10px">
+    <label class="mode"><input type="radio" name="content" value="all" checked><span><b>Titles and lesson text</b><small>Everything from SEQTA, copied word for word.</small></span></label>
+    <label class="mode"><input type="radio" name="content" value="titles"><span><b>Titles only</b><small>Empty learning experiences with just their titles, ready for you to fill in.</small></span></label>
+  </div>
+
+  <h3 class="q">Attached files</h3>
+  <p class="muted" style="margin:4px 0 0">Toddle's AI can't move your Word, PDF or PowerPoint files, so you will add them yourself.</p>
+  <label class="check" style="margin-top:6px"><input type="checkbox" id="filesReminder" checked> Put a list of the files to attach at the end of each learning experience, as a reminder</label>
+
+  <h3 class="q">Leave out lessons about</h3>
+  <label class="field" style="margin-top:8px"><span class="sr">Leave out lessons about</span><input type="text" id="skips" value="NAPLAN, Athletics Day, camp, exams, relief, cancelled, no lesson"></label>
+  <button class="linkbtn" id="resetSkips" type="button">Reset to the default words</button>
   <ul class="how">
-    <li>A lesson that is only about one of these words is left out completely.</li>
+    <li>For days that weren't real lessons. A lesson is left out completely if its title is just one of these words (like "No lesson today" or "Year 9 Camp"), or if it is short and only about one of them.</li>
     <li>In a longer lesson that just mentions one, only that sentence is removed. The rest is kept.</li>
     <li>To add a word, type a comma and then the word, for example: <i>, swimming carnival</i></li>
   </ul>
-  <label class="check" style="margin-top:14px"><input type="checkbox" id="linksOut"> Also leave out web links (videos, Google Drive and so on)</label>
+
+  <h3 class="q">Other options</h3>
+  <label class="check" style="margin-top:6px"><input type="checkbox" id="stripWeeks" checked> Take week and term numbers out of lesson titles (for example "Wk 3 Biomes" becomes "Biomes")</label>
+  <label class="check" id="linksRow"><input type="checkbox" id="linksOut"> Leave out web links (videos, Google Drive and so on)</label>
   <div class="stepnav"><button class="btn ghost go" type="button" data-go="3">Back</button><button class="btn go" type="button" data-go="5">Continue</button></div>
 </section>
 
@@ -215,7 +231,7 @@ select,input[type=text]{min-height:48px;padding:8px 12px;border:2px solid var(--
 .finish h3{margin:0 0 6px;font-size:22px}
 </style>
 <section class="band step" id="s5" hidden>
-  <h2><span class="tile t5" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></span><span class="stepno">Step 5 of 5</span>Send it to Toddle, one message at a time</h2>
+  <h2><span class="tile t5" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></span><span class="stepno">Step 5 of 5</span>Send it to Toddle, one part at a time</h2>
   <div class="before">
     <b>First, in Toddle:</b>
     <ol>
@@ -350,6 +366,42 @@ h1{color:#01408a}
 .help ol li{margin:10px 0}
 .shot.small{max-width:400px}
 </style>
+<style>
+.sub{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;margin-top:18px;padding-top:16px;border-top:1px solid var(--rule)}
+.sub:first-of-type{border-top:0;padding-top:0}
+.ab{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#eef3fa;color:#01408a;font-weight:700}
+.sub>div>b{font-size:18px}
+.card .done{display:none}
+</style>
+<style>
+.q{margin:26px 0 0;font-size:18px;font-weight:700}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#linksRow.off{opacity:.45}
+</style>
+<style>
+.linkbtn{min-height:40px;margin-top:6px;padding:0;border:0;background:none;color:#01408a;font-weight:600;text-decoration:underline;cursor:pointer}
+</style>
+<style>
+.btn.copied,.btn.ghost.copied{background:#1f9d63;border-color:#1f9d63;color:#fff}
+.btn.copied:hover:not([disabled]){background:#18834f}
+.btn.flash{animation:copyflash .6s ease-out}
+@keyframes copyflash{0%{transform:scale(1);box-shadow:0 0 0 0 rgba(31,157,99,.55)}35%{transform:scale(1.05);background:#2bc07c}100%{transform:scale(1);box-shadow:0 0 0 12px rgba(31,157,99,0)}}
+</style>
+<style>
+.relief{margin-top:10px;padding:10px 14px;border-radius:10px;background:#fff7ed;border:1px solid #f6d7ab}
+.relief summary{color:#8a4b00;font-weight:600}
+</style>
+<style>
+.keeplist{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.keep{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 12px;border-radius:8px;background:#fff;border:1px solid #f6d7ab;cursor:pointer}
+.keep input{width:22px;height:22px;margin-top:2px;accent-color:#1f9d63}
+.keep .kl{font-size:14px;font-weight:600;color:#8a4b00;white-space:nowrap;margin-top:2px}
+.keep:has(input:checked){border-color:#bfe5cf;background:#f3fbf6}
+.keep:has(input:checked) .kl{color:#1f9d63}
+.strike{text-decoration:line-through;text-decoration-color:#c47a2b}
+.changed{margin:8px 0 0;padding:8px 12px;border-radius:8px;background:#fff7ed;color:#8a4b00;font-weight:600}
+@media(max-width:520px){.keep{grid-template-columns:auto minmax(0,1fr)}.keep .kl{display:none}}
+</style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>{
 const MONTHS = 'Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec';
@@ -362,28 +414,33 @@ async function pageLines(page) {
   const vp = page.getViewport({ scale: 1 });
   const tc = await page.getTextContent();
   const ann = (await page.getAnnotations()).filter(a => a.url || a.unsafeUrl);
-  const items = tc.items.map(it => ({ s: it.str, eol: it.hasEOL, x: it.transform[4], y: it.transform[5], w: it.width, links: [] }));
+  const items = tc.items.map(it => ({ s: it.str, eol: it.hasEOL, x: it.transform[4], y: it.transform[5], w: it.width, pre: '', post: '' }));
   ann.forEach(a => {
     const url = a.url || a.unsafeUrl;
     const [x1, y1, x2, y2] = a.rect;
     const inside = items.filter(it => it.s.trim() && it.y >= y1 - 3 && it.y <= y2 + 3 && it.x + it.w / 2 >= x1 - 2 && it.x + it.w / 2 <= x2 + 2);
-    let target = inside[inside.length - 1];
-    if (!target) target = items.filter(it => it.s.trim()).sort((p, q) => Math.abs(p.y - (y1 + y2) / 2) - Math.abs(q.y - (y1 + y2) / 2))[0];
-    if (target && !target.links.includes(url)) target.links.push(url);
+    if (inside.length && !inside.some(it => it.pre || it.post)) {
+      // turn the linked words into [link text](url)
+      inside[0].pre = '[';
+      inside[inside.length - 1].post = `](${url})`;
+    } else if (!inside.length) {
+      const near = items.filter(it => it.s.trim()).sort((p, q) => Math.abs(p.y - (y1 + y2) / 2) - Math.abs(q.y - (y1 + y2) / 2))[0];
+      if (near && !near.post.includes(url)) near.post += ` [Link](${url})`;
+    }
   });
   const lines = [];
   let cur = null;
-  const flush = () => { if (cur) { cur.text = cur.text.replace(/\s+/g, ' ').trim(); lines.push(cur); } cur = null; };
+  const flush = () => { if (cur) { cur.text = cur.text.replace(/[^\S\u2003]+/g, ' ').replace(/ ?\u2003+ ?/g, '\u2003').trim(); lines.push(cur); } cur = null; };
   items.forEach(it => {
     if (cur && Math.abs(it.y - cur.y) > 2 && it.s.trim()) flush();
     if (!cur) cur = { text: '', y: it.y, right: 0 };
     if (it.s) {
       const gap = cur.text && cur.lastEnd !== undefined ? it.x - cur.lastEnd : 0;
-      cur.text += (gap > 1.5 && !/\s$/.test(cur.text) && !/^\s/.test(it.s) ? ' ' : '') + it.s;
+      cur.text += (gap > 10 && cur.text ? '\u2003' : gap > 1.5 && !/\s$/.test(cur.text) && !/^\s/.test(it.s) ? ' ' : '') + it.pre + it.s.replace(/^\s+/, it.pre ? '' : '$&');
       cur.lastEnd = it.x + it.w;
       if (it.s.trim()) cur.right = Math.max(cur.right, it.x + it.w);
     }
-    it.links.forEach(u => { cur.text += ` (${u})`; });
+    if (it.post) cur.text = cur.text.replace(/\s+$/, '') + it.post;
     if (it.eol) flush();
   });
   flush();
@@ -455,11 +512,23 @@ function findLessons(lines) {
   return lessons;
 }
 
+const skipRe = s => new RegExp('\\b' + s.toLowerCase().replace(/(es|s)$/, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(s|es)?\\b');
+// Words that don't count when checking if a heading is "just" a leave-out word
+const FILLER = /\b(today|tomorrow|this|next|week|day|days|lesson|lessons|no|period|periods|year|yr|class|all|morning|afternoon|on|the|for|a|\d+[a-z]?)\b|[^a-z0-9 ]/gi;
 function isSkipped(l, skips) {
   const all = (l.heading + ' ' + l.body.join(' ')).trim().toLowerCase();
   if (!all) return true;
-  return skips.some(s => s && all.length < 80 &&
-    new RegExp('\\b' + s.toLowerCase().replace(/(es|s)$/, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(s|es)?\\b').test(all));
+  const head = (l.heading || '').toLowerCase();
+  return skips.some(s => {
+    if (!s) return false;
+    const re = skipRe(s);
+    if (all.length < 80 && re.test(all)) return true;            // a short lesson about the word
+    if (head && re.test(head) && !/^relief/i.test(s)) {           // a heading that is just the word (not "relief": relief lessons can hold real work)
+      const rest = head.replace(re, ' ').replace(FILLER, ' ').trim();
+      return rest.length === 0;
+    }
+    return false;
+  });
 }
 
 function group(lessons, mode) {
@@ -495,26 +564,239 @@ function dedupe(lessons) {
   return out;
 }
 
-const stripUrls = s => s.replace(/\s*\(?https?:\/\/[^\s)]+\)?/g, '').trim();
+const stripUrls = s => s.replace(/\[([^\]]*)\]\(https?:\/\/[^)\s]+\)/g, (m, t) => t === 'Link' ? '' : t)
+  .replace(/\s*https?:\/\/\S+/g, '').replace(/\s{2,}/g, ' ').trim();
+
+// ---- Attachment names -------------------------------------------------
+const EXT = 'docx?|pdf|pptx?|xlsx?|mp4|mov|m4v|png|jpe?g|gif|zip|key|pages|numbers|txt|csv|psd|ai|indd';
+const FILE_RE = new RegExp(`([^\\s.!?:][^.!?:]*?\\.(?:${EXT}))(?=\\s|$)`, 'gi');
+// Pull attachment names off a line. Only takes them when they sit after the sentence text
+// (or make up the whole line), so ordinary sentences are never cut.
+function splitFiles(line, chunk) {
+  if (line.includes('\u2003')) {
+    const parts = line.split('\u2003').map(p => splitFiles(p, true));
+    const files = parts.flatMap(p => p.files);
+    const text = parts.map(p => p.text).filter(Boolean).join(' ');
+    return { text, files };
+  }
+  const hits = [...line.matchAll(FILE_RE)];
+  if (!hits.length) return { text: line, files: [] };
+  const start = hits[0].index;
+  const last = hits[hits.length - 1];
+  if (line.slice(last.index + last[0].length).trim()) return { text: line, files: [] }; // a file name mid-sentence: leave it
+  const before = line.slice(0, start).trim();
+  if (before && !/[.!?:)]$/.test(before)) return { text: line, files: [] };
+  const files = hits.map(h => h[1].trim());
+  // A very long "file name" probably has sentence text stuck to it: keep the line so no words are lost
+  if (!chunk && files.some(f => f.split(/\s+/).length > 7)) return { text: line, files };
+  return { text: before, files };
+}
+const cleanFile = f => f.replace(/(\s*\(\d+\))+(?=\.[a-z0-9]+$)/i, '').replace(/\s+/g, ' ').trim();
+
+// ---- Due-date-only lines ("DUE 29/08", "Assignment due 14/8", "Reminder DUE next Friday")
+const DATEISH = /\d|today|tomorrow|tonight|monday|tuesday|wednesday|thursday|friday|saturday|sunday|week|next|this|end of/i;
+function isDueOnly(t) {
+  const s = t.trim();
+  if (s.length > 70) return false;
+  const after = s.replace(/^.*?\bdue\b/i, '');
+  return /^(?:reminder[:\s-]*)?(?:[\w&' ]{0,30}?\s)?(?:is\s|are\s)?due\b[^.!?]{0,50}[.!]?$/i.test(s) && DATEISH.test(after) &&
+    !/\b(but|and|so|then|because|while|however|please|start|bring|make sure)\b/i.test(after);
+}
+
+// ---- Clear teacher (relief) notes ------------------------------------------
+const RELIEF = [
+  /^thank you for (taking|covering|looking after|having)\b/i,
+  /^[Tt]hanks?,?\s+(?:[A-Z][a-z]+)(?:\s+and\s+[A-Z][a-z]+)?[.!]?$/,
+  /\bplease allow (him|her|them)\b/i,
+  /\b(student teacher|relief teacher|cover teacher|CRT)\b/,
+  /\bteacher'?s desk\b|\bstaff ?room\b|\bcompactus\b/i,
+  /\b(?:are|is|have been|been)\s+(?:left\s+)?(?:on|in)\b.*\b(?:room|rm)\s?\d{1,3}\b/i,
+  /\b(I've|I have) explained to (the )?students\b/i,
+  /^not today[\s:.!-]*$/i, /\bif we have time\b/i, /\bmove this til+ later\b/i, /^lesson cancelled\b/i,
+  /^(?:[7-9]|1[0-2])[A-Z]\b/, /\b(?:with|for|and|Monday|Tuesday|Wednesday|Thursday|Friday)\s+(?:[7-9]|1[0-2])[A-Z]\b/, /\b(?:[7-9]|1[0-2])[A-Z]\b.*\b(?:[7-9]|1[0-2])[A-Z]\b/,
+  /\bour own classes\b|\bone of us (is|in) absent\b/i,
+  /\b(many|some|lots|half the class) (were|are) (away|absent)\b/i,
+  /^happy for them to\b/i, /^ask for ['"‘“]?seating plan/i, /\bthey then usually\b/i,
+  /^students have been working on\b/i
+];
+// Take clear relief-note sentences out of a line. Returns the kept text and what was removed.
+function stripRelief(line, keep = () => false) {
+  const parts = line.split(/(?<=[.!?])\s+(?=[A-Z"'‘“(])/);
+  const kept = [], gone = [];
+  // "Not Today: The Seed Hunters" -> keep "The Seed Hunters", drop only the "Not Today:" note
+  for (let i = 0; i < parts.length; i++) {
+    const m = parts[i].match(/^(not today\s*[:\-–—]\s*)(\S.*)$/i);
+    if (m) {
+      const note = m[1].trim();
+      if (keep(note)) gone.push({ text: note, kept: true });
+      else { gone.push({ text: note, kept: false }); parts[i] = m[2]; }
+    }
+  }
+  parts.forEach(p => {
+    const t = p.trim();
+    if (RELIEF.some(r => r.test(t)) && !/https?:\/\//.test(p)) {
+      const k = keep(t);
+      gone.push({ text: t, kept: k });
+      if (k) kept.push(p);
+    } else kept.push(p);
+  });
+  return { text: kept.join(' ').trim(), removed: gone };
+}
+
+// ---- Links: Toddle makes plain web addresses clickable by itself, so send "words address" ----
+function plainLinks(s) {
+  return s.replace(/\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)/g, (m, t, u) => {
+    const words = t.trim();
+    return !words || words === u || words === 'Link' || /^https?:\/\//.test(words) ? u : `${words} ${u}`;
+  });
+}
+
+// ---- Bare web addresses become proper links so nothing after them is lost ------
+function linkBareUrls(s) {
+  return s.replace(/(?<![\[(\w])https?:\/\/[^\s<>\]\[)]+/g, m => {
+    const tail = (m.match(/[.,;:!?'"]+$/) || [''])[0];
+    const url = tail ? m.slice(0, -tail.length) : m;
+    return `[${url}](${url})${tail}`;
+  });
+}
+
+// ---- Week / term references in titles -----------------------------------
+function stripWeekRefs(h) {
+  const out = h
+    .replace(/\b(?:Term|T)\s*\d{1,2}\s*[,.]?\s*(?:Week|Wk|W)\s*\d{1,2}\b/gi, ' ')
+    .replace(/\b(?:Week|Wk)\s*\d{1,2}\b/gi, ' ')
+    .replace(/\bW\d{1,2}\b/g, ' ')
+    .replace(/\bTerm\s*\d{1,2}\b/gi, ' ')
+    .replace(/\bT\d\b/g, ' ')
+    .replace(/\(\s*\)/g, ' ')
+    .replace(/\s{2,}/g, ' ')
+    .replace(/^[\s\-–—:|,.]+|[\s\-–—:|,]+$/g, '')
+    .trim();
+  return out || h;
+}
+
+// ---- Merging same-titled lessons -----------------------------------------
+const CONT = /[\s\-–—:,(]*\b(?:cont(?:inued|'d|d)?\.?)\)?\s*$/i;
+const stripCont = h => h.replace(CONT, '').trim() || h;
+const titleKey = h => stripCont(h || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const firstHeading = g => (g.find(l => l.heading) || {}).heading || '';
+// Join learning experiences that sit next to each other and share a title (ignoring "cont")
+function mergeSame(groups) {
+  const out = [];
+  groups.forEach(g => {
+    const last = out[out.length - 1];
+    const k = titleKey(firstHeading(g));
+    if (last && k && titleKey(firstHeading(last)) === k) { last.push(...g); last.merged = true; }
+    else out.push(Object.assign([...g], { merged: false }));
+  });
+  return out;
+}
+
+// ---- Title Case for learning experience titles --------------------------------
+const SMALL = new Set(['a','an','and','as','at','but','by','for','from','in','into','nor','of','on','or','per','the','to','vs','via','with']);
+function titleCase(t) {
+  const letters = t.replace(/[^A-Za-z]/g, '');
+  if (letters.length > 3 && letters === letters.toUpperCase()) return t;      // typed in capitals: leave it
+  let start = true;
+  return t.split(/(\s+)/).map(tok => {
+    if (/^\s+$/.test(tok)) return tok;
+    const m = tok.match(/^([^A-Za-z0-9]*)(.*?)([^A-Za-z0-9]*)$/);
+    const [, pre, core, post] = m;
+    let out = core;
+    if (!core) out = core;
+    else if (/\d/.test(core) || /[A-Z]/.test(core.slice(1)) || (core.length > 1 && core === core.toUpperCase())) out = core; // WWI, iPad, G1.3, 9's
+    else if (!start && !/[\-–—(:"“]/.test(pre) && SMALL.has(core.toLowerCase())) out = core.toLowerCase();
+    else out = core.charAt(0).toUpperCase() + core.slice(1);
+    start = /[:\-–—]$/.test(post) || /^[:\-–—]+$/.test(tok);
+    return pre + out + post;
+  }).join('');
+}
+
+// ---- Titles ----------------------------------------------------------------
+function titleLEs(les) {
+  const base = les.map(x => {
+    let h = (x.lessons.find(l => l.heading) || {}).heading;
+    if (!h) { // no heading: use a short first line of text, if there is one
+      const first = ((x.lessons.find(l => l.body.length) || {}).body || [])[0] || '';
+      const plain = first.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').trim();
+      h = plain && plain.length <= 70 && !/^https?:/i.test(plain) ? plain : 'Untitled';
+    }
+    h = h.replace(/\s*:\s*/g, (m, i, s) => /\d/.test(s[i - 1] || '') && /\d/.test(s[i + m.length] || '') ? m : ' - ').replace(/\s+-\s*$/, '').trim();
+    return titleCase(x.merged ? stripCont(h) : h);
+  });
+  const count = {}; base.forEach(b => { const k = b.toLowerCase(); count[k] = (count[k] || 0) + 1; });
+  const seen = {};
+  les.forEach((x, j) => {
+    const k = base[j].toLowerCase();
+    let t = base[j];
+    if (count[k] > 1) { seen[k] = (seen[k] || 0) + 1; t += ` (Part ${seen[k]})`; }
+    x.title = (les.length > 1 ? `${j + 1}. ` : '') + t;
+  });
+}
 
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const letter = i => i < 26 ? LETTERS[i] : LETTERS[Math.floor(i / 26) - 1] + LETTERS[i % 26];
 
 function build(weeks, o) {
   return weeks.slice(o.startIdx, o.endIdx + 1).map((w, i) => {
-    let lessons = findLessons(w.lines).filter(l => !isSkipped(l, o.skips));
+    let lessons = findLessons(w.lines).filter(l => !isSkipped(l, o.skips)).map(l => {
+      const files = [], body = [];
+      const removed = [];
+      l.body.forEach(t => {
+        const s = splitFiles(t); files.push(...s.files);
+        let txt = s.text.replace(/\u2003/g, ' ').trim();
+        if (o.relief !== false) { const r = stripRelief(txt, t => !!(o.keep && o.keep.has(`${letter(i)}|${t}`))); txt = r.text; removed.push(...r.removed); }
+        if (o.keepLinks) txt = plainLinks(txt);
+        if (txt && !isDueOnly(txt) && !/^(\d{1,2}[.)]?\s*)+$/.test(txt)) body.push(txt);
+      });
+      const hs = splitFiles(l.heading); files.push(...hs.files);
+      let heading = hs.text.replace(/\u2003/g, ' ');
+      if (o.keepLinks) heading = plainLinks(heading);
+      if (o.stripWeeks && heading) heading = stripWeekRefs(heading);
+      return { ...l, heading, body, files, removed };
+    });
     if (!o.keepLinks) lessons = lessons.map(l => ({ ...l, heading: stripUrls(l.heading), body: l.body.map(stripUrls).filter(Boolean) }));
-    const les = group(lessons, o.mode).map(g => ({ nums: g.map(l => l.num), lessons: dedupe(g) })).filter(x => x.lessons.length);
+    let groups = group(lessons, o.mode);
+    if (o.mode === 'default') groups = mergeSame(groups);
+    const les = groups.map(g => ({
+      nums: g.map(l => l.num), lessons: dedupe(g), merged: !!g.merged,
+      files: [...new Set(g.flatMap(l => l.files).map(cleanFile))],
+      removed: g.flatMap(l => l.removed || [])
+    })).filter(x => x.lessons.length || x.files.length);
+    les.forEach(x => { if (!x.lessons.length) x.lessons = [{ heading: '', body: [] }]; });
+    titleLEs(les);
     return { letter: letter(i), source: w.label, lessonCount: lessons.length, les };
   });
 }
 
-function renderWeeks(ws) {
-  return ws.map(w => `=== Week ${w.letter} ===\n` + w.les.map((x, j) =>
-    `--- Learning experience ${j + 1} ---\n` + x.lessons.map(l =>
-      (l.heading ? `[Lesson heading] ${l.heading}\n` : '[Lesson heading] (none)\n') + l.body.join('\n')
-    ).join('\n[Next lesson]\n').trim()
-  ).join('\n\n')).join('\n\n');
+// One learning experience listing every attachment and where it belongs
+function resourceList(ws) {
+  const byFile = new Map();
+  ws.forEach(w => w.les.forEach(x => x.files.forEach(f => {
+    const k = f.toLowerCase();
+    if (!byFile.has(k)) byFile.set(k, { name: f, where: [] });
+    byFile.get(k).where.push(`Week ${w.letter}: ${x.title}`);
+  })));
+  if (!byFile.size) return null;
+  const lines = ['[Title] Resources to add', 'These files were attached to the SEQTA lessons for this unit. Add each one to the learning experience listed under it.', ''];
+  ws.forEach(w => w.les.forEach(x => {
+    if (!x.files.length) return;
+    lines.push(`Week ${w.letter}: ${x.title}`);
+    x.files.forEach(f => lines.push(`- ${f}`));
+    lines.push('');
+  }));
+  return { count: byFile.size, text: lines.join('\n').trim() };
+}
+
+function renderWeeks(ws, opt = {}) {
+  return ws.map(w => `=== Week ${w.letter} ===\n` + w.les.map((x, j) => {
+    let s = `--- Learning experience ${j + 1} ---\n[Title] ${x.title}`;
+    if (!opt.titlesOnly) s += '\n' + x.lessons.map((l, k) =>
+      (k === 0 ? '' : l.heading ? `[Lesson heading] ${l.heading}\n` : '') + l.body.join('\n')
+    ).join('\n[Next lesson]\n').trim();
+    if (opt.filesReminder && x.files.length) s += '\nReminder - files to attach\n' + x.files.map(f => `- ${f}`).join('\n');
+    return s;
+  }).join('\n\n')).join('\n\n');
 }
 
 function rules(o, parts) {
@@ -522,32 +804,33 @@ function rules(o, parts) {
     ? '- If a learning experience only says "As above" or "See earlier lesson", copy in the content of the learning experience before it.'
     : '- Text that only says "As above" or "See earlier lesson" adds nothing. Leave it out.';
   const skipLine = o.skips.length ? `\n- Sentences that are only about: ${o.skips.join(', ')}.` : '';
-  return `I'm going to send you the text of a SEQTA course export in ${parts} part${parts > 1 ? 's' : ''}. It has already been split into weeks and learning experiences. Turn each part into a Unit Flow draft using the rules below. Don't give me an overview, a vision statement or a pacing table, and don't ask questions before you start. Don't add anything to the unit yet. Show me the draft, then stop and wait for my next message.
+  return `I'm going to send you the text of a SEQTA course export in ${parts} part${parts > 1 ? 's' : ''}. It has already been split into weeks and learning experiences. Turn each part into a Unit Flow draft using the rules below. Don't give me an overview, a vision statement or a pacing table, and don't ask questions before you start. Don't add anything to the unit until I tell you to. Show me the draft for each part, then stop and wait. When I reply "Add this part", add only that part's folders and learning experiences to the unit flow, exactly as drafted, after anything already added. Then wait for the next part.
 
 THE MOST IMPORTANT RULE (this overrides everything else)
 Every heading and every sentence of body text must be brought across, word for word, unchanged.
 - Never summarise, shorten, paraphrase, reword, reorder or "tidy up" the text.
 - Never change "you/we" to "students" or rewrite instructions in a different voice.
 - Never add your own sentences, explanations, goals or due-date reminders.
-- Keep every lesson heading in the body text, including the one you also use as the title. Lesson headings are the lines starting "[Lesson heading]". Copy the heading text without that marker.
-- Keep every question, list item, quote, word count, page number, condition, assessment criterion, resource title and reference to attachments.${o.keepLinks ? ' Keep every web link, including the links in brackets after link text, e.g. "This video (https://...)".' : ''}
+- Keep every lesson heading line in the description. They are the lines starting "[Lesson heading]". Copy the heading text without that marker.
+- Keep every question, list item, quote, word count, page number, condition, assessment criterion, resource title and reference to attachments.${o.keepLinks ? `
+- Keep every web address (anything starting with https://) exactly as written, as plain text, in the same place in its line. Don't format it as a link, don't use square brackets or web code, and don't shorten, move, merge or remove it, even if the same address appears twice. Keep every word before and after it, e.g. "This video https://www.youtube.com/... from 4:14 onwards" stays exactly like that. Toddle makes plain web addresses clickable by itself.` : ''}
 - Keep student-facing class expectations and rules.
-- Keep the line breaks, lists and dashes exactly as given. Never change a word.
+- Keep the line breaks, lists and dashes exactly as given. Never join separate lines into one paragraph, and never add full stops or any other punctuation. Never change a word. Don't apply any formatting.
+- Never write web code such as <a href="...">.
 - When you are unsure whether something should be removed, keep it.
 
 STRUCTURE IS FIXED
 - Each "=== Week X ===" line is a folder. Use exactly that folder name.
 - Each "--- Learning experience N ---" block becomes one learning experience in that folder. Don't merge, split or reorder them, and don't move text between them.
 - "[Next lesson]" marks where one lesson ends and the next begins inside the same learning experience. Don't copy that marker. Start the next lesson's text on a new line.
-- Title each learning experience with its first "[Lesson heading]", copied exactly. If that heading is "(none)", use the next lesson heading in the same learning experience, or "Untitled" if there isn't one. If two in the same week would have the same title, add (Part 1), (Part 2) and so on.
-- Numbering: if a week has more than one learning experience, start each title with its number in that week, followed by a full stop and a space: "1. ", "2. ", "3. " and so on, restarting at 1 in every week. If a week has only one learning experience, don't number it.
+- Each learning experience starts with a "[Title]" line. Use that text exactly as the learning experience title, including any number at the start (like "1.") and any "(Part 1)" at the end. The title is everything on the [Title] line, including any colons (:), and nothing else. Never split a title at a colon, never move part of a title into the description, and never add description text or a link to the title. Always start the description on a new line under the title, even when the description begins with a link. Don't put the [Title] line in the description.
 ${modeLine}
-- If a learning experience has no student-facing content left after the removals below, leave it out.
+- If a learning experience has no student-facing content left after the removals below, leave it out.${o.filesReminder ? '\n- Some learning experiences end with a "Reminder - files to attach" line and a list of file names. Copy that line and the list exactly, at the end of the description, never in the title. It is a reminder for the teacher. Don\'t remove it.' : ''}
 
 THE ONLY THINGS YOU MAY REMOVE
 Remove whole items only. Never delete words from inside a sentence that you are keeping.
 - Calendar dates on their own, and whole sentences that only give a due date (e.g. "Task 2 is due this Friday, March 20th.").
-- File names ending in .docx, .pdf, .pptx, .mp4 (including copy numbers such as "(1) (2)").
+- File names ending in .docx, .pdf, .pptx, .mp4 (including copy numbers such as "(1) (2)"), except in the "Reminder - files to attach" list, which must be kept exactly.
 - Leftover empty list numbers such as "1. 2. 3. 4.".${skipLine}
 - Relief notes: whole sentences written to a teacher, not to students. Remove a sentence if it:
   - thanks or addresses a staff member by name
@@ -556,26 +839,26 @@ Remove whole items only. Never delete words from inside a sentence that you are 
   - gives behaviour management tips to the teacher (e.g. "Ask for 'seating plan'", "Happy for them to start with 10 minutes of working in 'silent mode'")
   - reports what a class already did or how many were absent
   - names a class code (e.g. 9G, 9J, 9A) or an individual student
-  - is a planning aside (e.g. "Not today", "If we have time", "move this til later", "Lesson cancelled")
+  - is a planning aside (e.g. "If we have time", "move this til later", "Lesson cancelled")
   Rules and expectations written TO students are NOT relief notes. Keep them.
+  Most relief notes have already been taken out before you see the text. Only remove a sentence as a relief note if it clearly matches one of the kinds above. Instructions about what students do (e.g. "Finish the research question sheet"), resource or video names (e.g. "Seed hunters question sheet", "UN"), curriculum codes (e.g. "G1.3 & G1.4") and short labels are never relief notes. If in doubt, keep it.
 
 FORMAT
 Use exactly this layout. Put the title on its own line, never "Title: content".
 
 Week [letter]
 Learning experience
-[number, if the week has more than one] [title]
+[the text of the [Title] line]
 [all headings and body text, copied verbatim]
 
-For example, a week with 3 learning experiences has titles starting "1. ", "2. " and "3. ".
 
 REMOVED TEXT LOG
-At the very end of your reply, under the heading "Removed", list every sentence or item you removed, copied exactly, with the reason in brackets (date, file name, relief note, skipped). If you removed nothing, write "Removed: nothing".
+At the very end of your reply, under the heading "Removed", list every sentence or item you removed, copied exactly, with the reason in brackets (date, file name, relief note, skipped). Don't list the file names in a "Reminder - files to attach" list, because they are kept, not removed. If you removed nothing, write "Removed: nothing".
 
 CHECK BEFORE RESPONDING
 1. Go back through the text sentence by sentence. Every sentence must appear in your draft exactly as written, or be listed under "Removed". If any sentence is in neither place, add it to the draft.
 2. Confirm no sentence has been reworded, shortened or merged, and that you haven't added any sentence that isn't in the text.
-3. Confirm your folders and learning experiences match the "===" and "---" markers exactly, in number and order, and that titles are numbered 1., 2., 3. in any week with more than one.
+3. Confirm your folders and learning experiences match the "===" and "---" markers exactly, in number and order, and that every title matches its [Title] line exactly, with no description text or link in it.
 
 REMEMBER: copying every heading and sentence unchanged matters more than anything else in these instructions.
 
@@ -583,15 +866,53 @@ PART 1 OF ${parts}
 `;
 }
 
-function nextLine(i, parts) {
+function nextLine(i, parts, o) {
   return `PART ${i} OF ${parts}
-Same rules as before. Most important: bring across every heading and sentence word for word, unchanged. Never summarise, reword or shorten, and when unsure, keep it. Remove only whole dates, file names, skipped items and relief notes, never words from inside a kept sentence. Number the titles 1., 2., 3. in any week with more than one learning experience, put each title on its own line, list everything you removed under "Removed" at the end, and do the sentence-by-sentence check before responding.
+Same rules as before. Most important: bring across every heading and sentence word for word, unchanged. Never summarise, reword or shorten, and when unsure, keep it. Remove only whole dates, file names, skipped items and relief notes, never words from inside a kept sentence.${o.keepLinks ? ' Keep every web address exactly as written, as plain text, with all the words before and after it (do not format, shorten or remove any).' : ''} Use each whole [Title] line exactly as the title, on its own line, with nothing else in it (never split it at a colon, and start the description on a new line even if it begins with a link). Don't join lines or add punctuation, and never write web code like <a href>. Only remove a sentence as a relief note if it clearly is one; student instructions, resource names and codes always stay. List everything you removed under "Removed" at the end (not the "Reminder - files to attach" names), and do the checks before responding.
 `;
 }
 
 
+function resourcesMsg(list) {
+  return `Last part. Draft ONE more learning experience, shown below. Only show this one learning experience in your reply. Don't repeat or redraft any earlier parts or weeks. Copy its title and text exactly as given, keeping every line and file name. It is not inside any week folder. Then stop and wait.
+
+--- Learning experience ---
+${list.text}
+`;
+}
+
+function addPartMsg(span) {
+  return `Add this part. Add only the folders and learning experiences from your last draft (${span}) to the unit flow, exactly as drafted, after anything already added. Don't change any wording, don't redraft anything, and don't add anything else.`;
+}
+
+const ADD_RESOURCES = 'Add this part. Add the "Resources to add" learning experience at the very end of the unit flow, after the last week folder and not inside any folder, exactly as drafted. Don\'t change or add anything else.';
+
+function rulesTitles(o, parts) {
+  return `I'm going to send you the weeks and learning experience titles of a SEQTA course in ${parts} part${parts > 1 ? 's' : ''}. For each part, draft a Unit Flow using these rules. Don't give me an overview or ask questions before you start. Don't add anything to the unit until I tell you to. Show me the draft for each part, then stop and wait. When I reply "Add this part", add only that part's folders and learning experiences to the unit flow, exactly as drafted, after anything already added. Then wait for the next part.
+
+RULES
+- Each "=== Week X ===" line is a folder. Use exactly that folder name.
+- Each "--- Learning experience N ---" block becomes one learning experience in that folder, in the same order. Don't merge, split, reorder, add or leave out any.
+- Use the text of each "[Title]" line exactly as the learning experience title, including any number at the start (like "1.") and any "(Part 1)" at the end. The title is everything on the [Title] line, including any colons (:). Never split a title at a colon.
+- ${o.filesReminder ? 'If a learning experience has a "Reminder - files to attach" line and a list of file names under it, put exactly those lines in its description and nothing else. Otherwise leave the description empty.' : 'Leave every learning experience description completely empty.'}
+- Don't write any descriptions, goals, activities, questions or anything else of your own.
+
+CHECK BEFORE RESPONDING
+Confirm your folders and learning experiences match the "===" and "---" markers exactly, in number and order, and every title matches its [Title] line exactly.
+
+PART 1 OF ${parts}
+`;
+}
+
+function nextLineTitles(i, parts, o) {
+  return `PART ${i} OF ${parts}
+Same rules as before. Use each whole [Title] line exactly as the title (never split it at a colon). ${o.filesReminder ? 'Only put the "Reminder - files to attach" lines in a description; leave every other description empty.' : 'Leave every description empty.'} Don't add anything of your own.
+`;
+}
+
 const $ = id => document.getElementById(id);
 let WEEKS = [], MSGS = [], CUR = 0;
+const KEEP = new Set(); // removed sentences staff chose to keep: 'letter|text'
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 const PASTE = isMac ? 'Cmd + V' : 'Ctrl + V';
@@ -655,14 +976,19 @@ function settings() {
     startIdx: s, endIdx: e,
     mode: document.querySelector('input[name=mode]:checked').value,
     skips: $('skips').value.split(',').map(x => x.trim()).filter(Boolean),
-    keepLinks: !$('linksOut').checked
+    keepLinks: !$('linksOut').checked,
+    stripWeeks: $('stripWeeks').checked,
+    titlesOnly: document.querySelector('input[name=content]:checked').value === 'titles',
+    filesReminder: $('filesReminder').checked,
+    keep: KEEP
   };
 }
 
-function update() {
+function update(stay) {
   if (!WEEKS.length) return;
   const o = settings();
-  store.set('mode', o.mode); store.set('skips', $('skips').value); store.set('links', o.keepLinks);
+  store.set('mode', o.mode); store.set('skips', $('skips').value); store.set('links', o.keepLinks); store.set('stripWeeks', o.stripWeeks); store.set('titlesOnly', o.titlesOnly); store.set('filesReminder', o.filesReminder);
+  $('linksOut').disabled = o.titlesOnly; $('linksRow').classList.toggle('off', o.titlesOnly);
   const ws = build(WEEKS, o);
   const n = ws.length;
   const rg = $('range');
@@ -675,10 +1001,10 @@ function update() {
   $('total').textContent = `This will make ${n} week folder${n > 1 ? 's' : ''} in Toddle, with ${total} learning experience${total === 1 ? '' : 's'} altogether.`;
 
   // Size messages automatically: add weeks until about 6,000 characters of lesson text, max 3 weeks
-  const LIMIT = 6000, MAXW = 3;
+  const LIMIT = 6000, MAXW = o.titlesOnly ? 10 : 3;
   const batches = [];
   ws.forEach(w => {
-    const size = renderWeeks([w]).length;
+    const size = renderWeeks([w], o).length;
     const last = batches[batches.length - 1];
     if (last && last.length < MAXW && last.size + size <= LIMIT) { last.push(w); last.size += size; }
     else { const nb = [w]; nb.size = size; batches.push(nb); }
@@ -688,26 +1014,27 @@ function update() {
     const span = `Week ${b[0].letter}${b.length > 1 ? ' to Week ' + b[b.length - 1].letter : ''}`;
     const counts = b.map(w => `Week ${w.letter}: ${w.les.length}`).join(', ');
     return {
-      title: `Message ${i + 1} of ${parts + 1}: ${span}`,
+      title: span,
       what: i === 0
         ? `This first message tells Toddle the rules and gives it ${span}. It is long, and that's fine.`
         : `This gives Toddle ${span}.`,
-      look: [
-        `Toddle shows a draft of ${span}. It does not add anything to the unit yet.`,
+      look: o.titlesOnly ? [
+        `Toddle shows a draft of ${span} only.`,
+        `Each week has the right number of learning experiences: ${counts}.`,
+        'The titles match SEQTA, and the descriptions are empty' + (o.filesReminder ? ' (apart from any list of files to attach).' : '.')
+      ] : [
+        `Toddle shows a draft of ${span} only.`,
         `Each week has the right number of learning experiences: ${counts}.`,
         'The wording matches SEQTA. Nothing is shortened or reworded.',
         'At the end there is a "Removed" list. Check nothing important is in it.'
       ],
-      text: (i === 0 ? rules(o, parts) : nextLine(i + 1, parts)) + '\n' + renderWeeks(b)
+      text: (o.titlesOnly ? (i === 0 ? rulesTitles(o, parts) : nextLineTitles(i + 1, parts, o)) : (i === 0 ? rules(o, parts) : nextLine(i + 1, parts, o))) + '\n' + renderWeeks(b, o),
+      add: addPartMsg(span),
+      removed: o.titlesOnly ? [] : b.flatMap(w => w.les.flatMap(x => (x.removed || []).map(r => ({ where: `Week ${w.letter}: ${x.title}`, text: r.text, kept: r.kept, key: `${w.letter}|${r.text}` }))))
     };
   });
-  MSGS.push({
-    title: `Message ${parts + 1} of ${parts + 1}: Add it all to the Unit Flow`,
-    what: 'Only send this once every draft looks right. It tells Toddle to put the folders and learning experiences into your unit.',
-    look: ['Toddle adds the week folders and learning experiences to the Unit Flow.', 'Click around the Unit Flow to check they are there.'],
-    text: 'Add every folder and learning experience you drafted in this chat to the unit flow, in order, exactly as drafted. Don\'t change any wording.'
-  });
-  CUR = 0;
+  MSGS.forEach((m, i) => { m.title = `Part ${i + 1} of ${MSGS.length}: ${m.title}`; });
+  CUR = stay ? Math.min(CUR, MSGS.length - 1) : 0;
   renderCard();
 }
 
@@ -716,15 +1043,33 @@ function renderCard() {
   $('progress').innerHTML = MSGS.map((_, i) => `<span class="${i <= CUR ? 'on' : ''}"></span>`).join('');
   $('card').className = 'card';
   $('card').innerHTML = `<h3>${esc(m.title)}</h3><p class="what">${esc(m.what)}</p>
-    <div class="row"><button class="btn big" id="copy" type="button">Copy message ${CUR + 1}</button></div>
-    <p class="done" role="status"><b>Copied.</b> Now go to Toddle, click in the chat box, press <b>${PASTE}</b> to paste, then press Enter. Wait for Toddle to finish replying.</p>
-    <p style="margin:16px 0 0;font-weight:600">When Toddle replies, check:</p>
-    <ul class="look">${m.look.map(l => `<li>${esc(l)}</li>`).join('')}</ul>
-    <details><summary>Show the message text</summary><pre>${esc(m.text)}</pre></details>`;
+    <div class="sub"><span class="ab">A</span><div><b>Send this part to Toddle</b>
+      <div class="row"><button class="btn big" id="copy" type="button">Copy part ${CUR + 1}</button></div>
+      <p class="done" id="doneA" role="status"><b>Copied.</b> Go to Toddle, click in the chat box, press <b>${PASTE}</b> to paste, then press Enter. Wait for Toddle to finish replying.</p>
+      <p style="margin:14px 0 0;font-weight:600">When Toddle replies, check:</p>
+      <ul class="look">${m.look.map(l => `<li>${esc(l)}</li>`).join('')}</ul>
+      <details><summary>Show the message text</summary><pre>${esc(m.text)}</pre></details>
+      ${m.removed && m.removed.length ? (() => { const out = m.removed.filter(r => !r.kept).length; return `<details class="relief" ${m.openRelief ? 'open' : ''}><summary>${out} sentence${out === 1 ? '' : 's'} for a relief teacher ${out === 1 ? 'was' : 'were'} taken out. Everything else is kept.</summary>
+        <p class="what" style="margin-top:6px"><b>Only the sentences below are removed.</b> The learning experience titles, headings and all the other lesson text are still included. To keep one of these sentences after all, tick <b>Keep this</b>. It goes straight back into this part.</p>
+        <ul class="keeplist">${m.removed.map((r, i) => `<li><label class="keep"><input type="checkbox" class="keepbox" data-key="${esc(r.key)}" ${r.kept ? 'checked' : ''}><span><span class="${r.kept ? '' : 'strike'}">"${esc(r.text)}"</span><br><span class="muted" style="font-size:14px">${r.kept ? 'Kept, and included in this part' : 'Taken from: ' + esc(r.where)}</span></span><span class="kl">Keep this</span></label></li>`).join('')}</ul></details>`; })() : ''}</div></div>
+    <div class="sub"><span class="ab">B</span><div><b>If it looks right, add it to your unit</b>
+      <p class="what" style="margin-top:4px">If something is wrong, use the fixes further down first.</p>
+      <div class="row"><button class="btn big" id="copyAdd" type="button">Copy "Add this part"</button></div>
+      <p class="done" id="doneB" role="status"><b>Copied.</b> Paste it into Toddle and press Enter. Toddle adds this part to your Unit Flow.</p>
+      <details><summary>Show the message text</summary><pre>${esc(m.add)}</pre></details></div></div>`;
   $('prev').disabled = CUR === 0;
   const last = CUR === MSGS.length - 1;
-  $('next').textContent = last ? 'Toddle has added it, I\'m finished' : 'Toddle has replied, go to the next message';
+  $('next').textContent = last ? 'Toddle added it, I\'m finished' : 'Toddle added it, go to the next part';
   $('finish').style.display = 'none';
+}
+
+// First copy: button turns green. Copying again: a quick flash so people know it worked.
+function markCopied(btn, label) {
+  if (btn.classList.contains('copied')) {
+    btn.classList.remove('flash'); void btn.offsetWidth; btn.classList.add('flash');
+  } else {
+    btn.classList.add('copied'); btn.textContent = '✓ ' + label;
+  }
 }
 
 async function copyText(t) {
@@ -736,10 +1081,19 @@ async function copyText(t) {
   }
 }
 
+$('card').addEventListener('change', e => {
+  const box = e.target.closest('.keepbox'); if (!box) return;
+  if (box.checked) KEEP.add(box.dataset.key); else KEEP.delete(box.dataset.key);
+  const wasCopied = !!$('doneA') && $('doneA').style.display === 'block';
+  update(true);
+  MSGS[CUR].openRelief = true; renderCard();
+  if (wasCopied) { const n = document.createElement('p'); n.className = 'changed'; n.textContent = 'This part changed. Copy it again before pasting into Toddle.'; $('copy').after(n); }
+});
 $('card').addEventListener('click', async e => {
-  if (e.target.id !== 'copy') return;
-  const ok = await copyText(MSGS[CUR].text);
-  if (ok) { $('card').classList.add('copied'); e.target.textContent = `Copied. Copy message ${CUR + 1} again`; }
+  const id = e.target.id;
+  if (id !== 'copy' && id !== 'copyAdd') return;
+  const ok = await copyText(id === 'copy' ? MSGS[CUR].text : MSGS[CUR].add);
+  if (ok) { $(id === 'copy' ? 'doneA' : 'doneB').style.display = 'block'; markCopied(e.target, 'Copied'); }
   else e.target.textContent = 'Copying didn\'t work. Open "Show the message text" and copy it by hand';
 });
 $('next').addEventListener('click', () => {
@@ -756,8 +1110,7 @@ const FIXES = [
 ];
 document.querySelectorAll('.fixbtn').forEach(b => b.addEventListener('click', async () => {
   const ok = await copyText(FIXES[+b.dataset.fix]);
-  b.textContent = ok ? 'Copied' : 'Copy failed';
-  setTimeout(() => { b.textContent = 'Copy fix'; }, 2500);
+  if (ok) markCopied(b, 'Copied'); else b.textContent = 'Copy failed';
 }));
 
 const drop = $('drop');
@@ -777,14 +1130,21 @@ async function handleFile(f) {
 
 ['start', 'end', 'skips'].forEach(id => $(id).addEventListener('input', update));
 $('linksOut').addEventListener('change', update);
+$('resetSkips').addEventListener('click', () => { $('skips').value = 'NAPLAN, Athletics Day, camp, exams, relief, cancelled, no lesson'; update(); $('resetSkips').textContent = 'Done: the default words are back'; setTimeout(() => { $('resetSkips').textContent = 'Reset to the default words'; }, 2500); });
+$('stripWeeks').addEventListener('change', update);
+$('filesReminder').addEventListener('change', update);
+document.querySelectorAll('input[name=content]').forEach(r => r.addEventListener('change', update));
 document.querySelectorAll('input[name=mode]').forEach(r => r.addEventListener('change', update));
 
 const m0 = store.get('mode', 'default');
 const r0 = document.querySelector(`input[name=mode][value="${m0}"]`); if (r0) r0.checked = true;
-{ let sk = store.get('skips', 'NAPLAN, Athletics Day, camp, exams, relief, cancelled');
-  if (['NAPLAN, Athletics Day, cancelled', 'NAPLAN, Athletics Day, camp, cancelled'].includes(sk)) sk = 'NAPLAN, Athletics Day, camp, exams, relief, cancelled';
+{ let sk = store.get('skips', 'NAPLAN, Athletics Day, camp, exams, relief, cancelled, no lesson');
+  if (['NAPLAN, Athletics Day, cancelled', 'NAPLAN, Athletics Day, camp, cancelled', 'NAPLAN, Athletics Day, camp, exams, relief, cancelled'].includes(sk)) sk = 'NAPLAN, Athletics Day, camp, exams, relief, cancelled, no lesson';
   $('skips').value = sk; }
 goStep(1);
 $('linksOut').checked = !store.get('links', true);
+$('stripWeeks').checked = store.get('stripWeeks', true);
+$('filesReminder').checked = store.get('filesReminder', true);
+{ const c0 = document.querySelector(`input[name=content][value="${store.get('titlesOnly', false) ? 'titles' : 'all'}"]`); if (c0) c0.checked = true; }
 }</script>
 </body></html>
